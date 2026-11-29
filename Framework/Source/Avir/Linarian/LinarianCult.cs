@@ -493,7 +493,8 @@ namespace Avir.Linarian
         public static void Postfix(Thing a, Thing b, ref bool __result)
         {
             if (!__result) return;
-            if (a?.Faction == Faction.OfPlayer && b is Pawn pb && LinarianCult.IsCultist(pb) || b?.Faction == Faction.OfPlayer && a is Pawn pa && LinarianCult.IsCultist(pa))
+            Faction pl = Faction.OfPlayerSilentFail;   // none yet while pawns of a new world are made: no error
+            if (pl != null && (a?.Faction == pl && b is Pawn pb && LinarianCult.IsCultist(pb) || b?.Faction == pl && a is Pawn pa && LinarianCult.IsCultist(pa)))
                 __result = false;
             // one she has sown adoration in - even while it is still only longing - does not raise a hand against her
             // herself (the colony's other people they may still fight until they are devoted)
@@ -507,7 +508,7 @@ namespace Avir.Linarian
     {
         public static void Postfix(Thing t, Faction fac, ref bool __result)
         {
-            if (__result && fac == Faction.OfPlayer && t is Pawn p && LinarianCult.IsCultist(p)) __result = false;
+            if (__result && fac != null && fac == Faction.OfPlayerSilentFail && t is Pawn p && LinarianCult.IsCultist(p)) __result = false;
         }
     }
 
