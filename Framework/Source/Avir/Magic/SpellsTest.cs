@@ -22,7 +22,9 @@ namespace Avir.Magic
             public string name;
             public Func<SpellCircle> make;
             public bool atCell;        // aimed at a cell, not at the foe (a trap)
-            public string result;
+            public string result, slip;   // phase 1 (held), phase 2 (the hold lost)
+            public bool light;
+            public int life;   // 1 - Life draws (its store emptied first, to see it fill), 2 - Life gives (store full, the foe wounded first)
         }
 
         private static readonly List<Test> tests = new List<Test>();
@@ -31,7 +33,14 @@ namespace Avir.Magic
         private static int index = -1, phaseUntil, spentBefore;
         private static float arcanaBefore;
         private static string foeBefore, groundBefore;
-        private static int thingsBefore;
+        private static int thingsBefore, phase = 1;
+        private static string casterBefore;
+        private static float storeBefore;
+        private static readonly Dictionary<IntVec3, TerrainDef> terrainBefore = new Dictionary<IntVec3, TerrainDef>();
+        private static readonly HashSet<int> thingIdsBefore = new HashSet<int>();
+        private const float Area = 4.5f;
+        /// <summary>Phase 1 (the author, 29 Nov): the archmage cannot be hurt.</summary>
+        public static bool Shielded(Pawn p) => running && phase == 1 && p != null && p == caster;
         private static IntVec3 place;
         private static readonly List<IntVec3> places = new List<IntVec3>();
         public static bool running;
@@ -74,7 +83,7 @@ namespace Avir.Magic
         private static void Build()
         {
             tests.Clear();
-            void Add(string n, Func<SpellCircle> f, bool cell = false) => tests.Add(new Test { name = n, make = f, atCell = cell });
+            void Add(string n, Func<SpellCircle> f, bool cell = false) => tests.Add(new Test { name = n, make = f, atCell = cell, light = n.StartsWith("Light") });
             var smalls = new[] { "Fire", "Water", "Earth", "Air" };
             foreach (string a in smalls) Add(a, () => Weave(a));
             for (int i = 0; i < 4; i++) for (int j = i + 1; j < 4; j++) { string a = smalls[i], b = smalls[j]; Add(a + "+" + b, () => Weave(a, b)); }
@@ -85,10 +94,16 @@ namespace Avir.Magic
                 SecondKind yy = y;
                 Add("second: " + yy, () => Weave(pr[0].ToString(), pr[1].ToString(), third.ToString()));
             }
-            Add("Life (drain)", () => Great("Life", "Drain"));
-            foreach (string a in smalls) Add("Life wide + " + a, () => Great("Life", "Drain", a));
-            foreach (string a in smalls) Add("Life deep " + a + "+" + a, () => Great("Life", "Drain", a, a));
-            for (int i = 0; i < 4; i++) for (int j = i + 1; j < 4; j++) { string a = smalls[i], b = smalls[j]; Add("Life mix " + a + "+" + b, () => Great("Life", "Drain", a, b)); }
+            // Life (the author, 29 Nov): its drawing is tried from an empty store, to see it fill; its giving - from a full
+            // store, on a foe wounded first, to see him healed and the store spent
+            void Life(string n, Func<SpellCircle> f, int kind) { Add(n, f); tests[tests.Count - 1].life = kind; }
+            Life("Life: drain", () => Great("Life", "Drain"), 1);
+            Life("Life: restore", () => Great("Life", "Restore"), 2);
+            foreach (string a in smalls) Life("Life wide + " + a + ": drain", () => Great("Life", "Drain", a), 1);
+            foreach (string a in smalls) Life("Life wide + " + a + ": restore", () => Great("Life", "Restore", a), 2);
+            foreach (string a in smalls) Life("Life deep " + a + "+" + a + ": drain", () => Great("Life", "Drain", a, a), 1);
+            foreach (string a in smalls) Life("Life deep " + a + "+" + a + ": restore", () => Great("Life", "Restore", a, a), 2);
+            for (int i = 0; i < 4; i++) for (int j = i + 1; j < 4; j++) { string a = smalls[i], b = smalls[j]; Life("Life mix " + a + "+" + b + ": drain", () => Great("Life", "Drain", a, b), 1); Life("Life mix " + a + "+" + b + ": restore", () => Great("Life", "Restore", a, b), 2); }
             Add("Light", () => Great("Light", "Release"));
             foreach (string a in smalls) Add("Light + " + a, () => Great("Light", "Release", a));
             Add("Time: release at the foe", () => Great("Time", "Release"));
@@ -118,7 +133,7 @@ namespace Avir.Magic
                 if (places.Any(x => x.DistanceTo(c) < 9f)) continue;
                 places.Add(c);
             }
-            index = -1; running = true;
+            index = -1; phase = 1; running = true;
             Spells.DevHold = 1;   // the hold never lost: the test is of the spells, not of the luck
             if (Current.Game.GetComponent<GameComponent_SpellsTest>() == null) Current.Game.components.Add(new GameComponent_SpellsTest(Current.Game));
             Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
@@ -128,7 +143,13 @@ namespace Avir.Magic
         private static void Next()
         {
             index++;
-            if (index >= tests.Count || index >= places.Count) { Finish(); return; }
+            if (index >= tests.Count || index >= places.Count)
+            {
+                // phase 2 (the author, 29 Nov): the same spells with the hold always lost - what the slip does to the caster
+                // and round him; after each, the caster made whole and the place wiped
+                if (phase == 1) { phase = 2; Spells.DevHold = -1; index = 0; Write("phase 2"); }
+                else { Finish(); return; }
+            }
             Test t = tests[index];
             place = places[index];
             try
@@ -143,8 +164,21 @@ namespace Avir.Magic
                 caster.jobs?.StopAll();
                 Hediff_ArcaneCore c = Mages.Core(caster);
                 if (c != null) { c.arcana = c.Capacity; for (int i = 0; i < 5; i++) c.Book.cooldown[i] = 0; }
+                if (c != null && t.life == 1) { c.SetStore(LifeMagic.None, 0f); foreach (RuneKind k in c.stores.Keys.ToList()) c.SetStore(k, 0f); }
+                if (c != null && t.life == 2)
+                {
+                    c.SetStore(LifeMagic.None, c.VitaMax);
+                    foreach (RuneKind k in new[] { RuneKind.Fire, RuneKind.Water, RuneKind.Earth, RuneKind.Air }) c.SetStore(k, c.VitaMax);
+                    // a foe to heal: a few cuts first
+                    for (int i = 0; i < 3; i++) foe.TakeDamage(new DamageInfo(DamageDefOf.Cut, 6f));
+                }
+                storeBefore = c?.StoreAll ?? 0f;
                 arcanaBefore = c?.arcana ?? 0f;
                 foeBefore = State(foe);
+                casterBefore = State(caster);
+                terrainBefore.Clear(); thingIdsBefore.Clear();
+                foreach (IntVec3 x in GenRadial.RadialCellsAround(place, Area + 2f, true)) if (x.InBounds(map)) terrainBefore[x] = x.GetTerrain(map);
+                foreach (Thing x in GenRadial.RadialDistinctThingsAround(place, map, Area + 2f, true)) thingIdsBefore.Add(x.thingIDNumber);
                 groundBefore = Ground(place);
                 thingsBefore = Things(place);
                 var s = new RitualSchema { name = "Test: " + t.name, weave = t.make() };
@@ -152,7 +186,7 @@ namespace Avir.Magic
                 Spells.Resolve(caster, c, s, target);
                 spentBefore = c != null && c.arcana < arcanaBefore - 0.01f ? 1 : 0;
             }
-            catch (Exception e) { t.result = "THREW when cast: " + e.GetType().Name + ": " + e.Message; }
+            catch (Exception e) { string r = "THREW when cast: " + e.GetType().Name + ": " + e.Message; if (phase == 1) t.result = r; else t.slip = r; }
             phaseUntil = Find.TickManager.TicksGame + (t.atCell ? 600 : 300);
             if (t.atCell && foe != null && foe.Spawned) foe.Position = place + new IntVec3(1, 0, 1);   // the foe dragged into the trap
             Write("running");
@@ -161,9 +195,18 @@ namespace Avir.Magic
         public static void Tick()
         {
             if (!running || map == null) return;
+            // the archmage's upkeep: Arcana back at once, no hunger, no sleep (the author, 29 Nov)
+            if (caster != null && !caster.Dead)
+            {
+                Hediff_ArcaneCore c = Mages.Core(caster);
+                if (c != null && Find.TickManager.TicksGame % 30 == 0) c.arcana = c.Capacity;
+                if (caster.needs?.food != null) caster.needs.food.CurLevelPercentage = 1f;
+                if (caster.needs?.rest != null) caster.needs.rest.CurLevelPercentage = 1f;
+                if (caster.needs?.joy != null) caster.needs.joy.CurLevelPercentage = 1f;
+            }
             if (Find.TickManager.TicksGame < phaseUntil) return;
             Test t = tests[index];
-            if (t.result == null)
+            if ((phase == 1 ? t.result : t.slip) == null)
             {
                 try
                 {
@@ -175,11 +218,52 @@ namespace Avir.Magic
                     if (after != foeBefore) parts.Add("foe: " + Diff(foeBefore, after));
                     if (ground != groundBefore) parts.Add("ground changed");
                     if (things != thingsBefore) parts.Add("things round: " + thingsBefore + " -> " + things);
-                    t.result = parts.Count == 0 ? "NOTHING SEEN (no wound, no state, no ground, no thing)" : string.Join("; ", parts);
+                    Hediff_ArcaneCore cc = Mages.Core(caster);
+                    if (t.life != 0 && cc != null) { float st = cc.StoreAll; parts.Add("life store " + storeBefore.ToString("0") + " -> " + st.ToString("0") + (t.life == 1 && st <= storeBefore + 0.01f ? " (DID NOT FILL)" : t.life == 2 && st >= storeBefore - 0.01f ? " (NOT SPENT)" : "")); }
+                    if (phase == 2) { string ca = State(caster); if (ca != casterBefore) parts.Add("CASTER: " + Diff(casterBefore, ca)); }
+                    string res = parts.Count == 0 ? "NOTHING SEEN (no wound, no state, no ground, no thing)" : string.Join("; ", parts);
+                    if (phase == 1) t.result = res; else t.slip = res;
                 }
-                catch (Exception e) { t.result = "THREW when read: " + e.GetType().Name; }
+                catch (Exception e) { if (phase == 1) t.result = "THREW when read: " + e.GetType().Name; else t.slip = "THREW when read: " + e.GetType().Name; }
             }
+            Clean(t);
             Next();
+        }
+
+        /// <summary>The place wiped after a spell (the Light keeps its reflectors - the author's exception): the ground as it
+        /// was, the things the spell left taken away, fire put out; the caster made whole.</summary>
+        private static void Clean(Test t)
+        {
+            try
+            {
+                if (foe != null && !foe.Destroyed) { foe.Destroy(); foe = null; }
+                if (!t.light)
+                {
+                    foreach (var kv in terrainBefore) if (kv.Key.InBounds(map) && kv.Key.GetTerrain(map) != kv.Value) map.terrainGrid.SetTerrain(kv.Key, kv.Value);
+                    foreach (Thing x in GenRadial.RadialDistinctThingsAround(place, map, Area + 2f, true).ToList())
+                        if (!thingIdsBefore.Contains(x.thingIDNumber) && x != caster && !(x is Pawn pw && pw.Faction == Faction.OfPlayerSilentFail) && !x.Destroyed) x.Destroy();
+                    foreach (IntVec3 x in GenRadial.RadialCellsAround(place, Area + 2f, true)) if (x.InBounds(map)) foreach (Thing f in x.GetThingList(map).OfType<Fire>().ToList()) f.Destroy();
+                }
+            }
+            catch (Exception e) { Log.Warning("[Avir spells test] cleaning after " + t.name + ": " + e.GetType().Name); }
+            Restore();
+        }
+
+        /// <summary>The archmage whole again: alive, every wound and bad state gone, out of any mental state, Arcana full.</summary>
+        private static void Restore()
+        {
+            if (caster == null) return;
+            try
+            {
+                if (caster.Dead) ResurrectionUtility.TryResurrect(caster);
+                foreach (Hediff h in caster.health.hediffSet.hediffs.ToList())
+                    if (h is Hediff_Injury || h is Hediff_MissingPart || (h.def.isBad && !(h is Hediff_ArcaneCore))) caster.health.RemoveHediff(h);
+                caster.MentalState?.RecoverFromState();
+                Hediff_ArcaneCore c = Mages.Core(caster);
+                if (c != null) { c.arcana = c.Capacity; c.outsideTicks = 0; }
+                if (!caster.Spawned) GenSpawn.Spawn(caster, place, map);
+            }
+            catch (Exception e) { Log.Warning("[Avir spells test] restoring the archmage: " + e.GetType().Name); }
         }
 
         private static string State(Pawn p)
@@ -210,6 +294,7 @@ namespace Avir.Magic
             running = false;
             Spells.DevHold = 0;
             if (foe != null && !foe.Destroyed) foe.Destroy();
+            Restore();
             Write("finished");
             int nothing = tests.Count(t => t.result != null && (t.result.StartsWith("NOTHING") || t.result.StartsWith("THREW") || t.result.StartsWith("NOT LET")));
             Log.Warning("[Avir spells test] finished: " + tests.Count(t => t.result != null) + " spells, " + nothing + " did nothing or threw. Report: " + FilePath);
@@ -221,12 +306,23 @@ namespace Avir.Magic
             try
             {
                 var lines = new List<string> { "Spells test - " + state + " - build " + Avir.AvirDiag.BuildStamp, "" };
-                foreach (Test t in tests) lines.Add(t.name + " => " + (t.result ?? (tests.IndexOf(t) == index ? "casting" : "waiting")));
+                foreach (Test t in tests) lines.Add(t.name + " => HELD: " + (t.result ?? "-") + "  ||  SLIPPED: " + (t.slip ?? "-"));
                 Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
                 File.WriteAllLines(FilePath, lines);
                 if (state == "finished") Log.Message("[Avir spells test]\n" + string.Join("\n", lines));
             }
             catch (Exception ex) { Log.Error("[Avir spells test] could not write the report: " + ex); }
+        }
+    }
+
+    [HarmonyLib.HarmonyPatch(typeof(Pawn), nameof(Pawn.PreApplyDamage))]
+    public static class Patch_SpellsTestShield
+    {
+        public static bool Prefix(Pawn __instance, ref bool __1)
+        {
+            if (!SpellsTest.Shielded(__instance)) return true;
+            __1 = true;   // absorbed
+            return false;
         }
     }
 
