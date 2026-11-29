@@ -86,11 +86,15 @@ namespace Avir.Magic
                 Pawn p = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, mustBeCapableOfViolence: false));
                 IntVec3 c = CellFinder.RandomClosewalkCellNear(at, m, 4);
                 GenSpawn.Spawn(p, c, m);
-                p.Name = new NameTriple("Test", "Archmage " + (Testers.Count + 1), "Archmage");
                 Mages.Gift(p, Mages.Learned);
                 Hediff_ArcaneCore core = Mages.Core(p);
                 if (core == null) return p;
-                foreach (RuneKind k in All) core.xp[k] = MageClass.StageAt[MageClass.StageAt.Length - 1];
+                // all six at Grandmaster, but one stands above the rest: the deep types (Emerald, Blood, Wild Flame) and the
+                // "adept of" second orders (silt is earth's, quagmire water's) go by the element known best - with all equal
+                // they all fell to fire (the author, 29 Nov: Emerald statue and Silt pit could not be done even by hand)
+                RuneKind lead = new[] { RuneKind.Earth, RuneKind.Water, RuneKind.Fire }[Testers.Count % 3];
+                foreach (RuneKind k in All) core.xp[k] = MageClass.StageAt[MageClass.StageAt.Length - 1] + (k == lead ? 5000f : 0f);
+                p.Name = new NameTriple("Test", "Archmage " + (Testers.Count + 1) + " (" + lead + ")", "Archmage " + lead);
                 MageClass.Grow(core);
                 core.arcana = core.Capacity;
                 core.workFrom.Clear();
