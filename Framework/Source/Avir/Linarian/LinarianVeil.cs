@@ -395,7 +395,8 @@ namespace Avir.Linarian
         {
             if (!__result) return;
             Pawn p = __instance.pawn;
-            if (p == null || p.Faction == Faction.OfPlayer || p.IsPrisonerOfColony) return;
+            Faction player = Faction.OfPlayerSilentFail;   // none yet while a new game is made (quicktest): no error, no hiding
+            if (p == null || player == null || p.Faction == player || p.IsPrisonerOfColony) return;
             if (__instance is Hediff_Injury || __instance is Hediff_MissingPart) return;
             if (LinarianVeil.InForm(p) != null) __result = false;
         }

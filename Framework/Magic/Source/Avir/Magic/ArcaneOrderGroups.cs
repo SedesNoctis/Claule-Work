@@ -39,7 +39,7 @@ namespace Avir.Magic
         private int Chosen { get => chosen.TryGetValue(GetType(), out int i) ? i : 0; set => chosen[GetType()] = value; }
         private OrderWay Fixed => Chosen > 0 && Chosen <= Ways.Count ? Ways[Chosen - 1] : null;
 
-        public override bool Visible => base.Visible && Ways.Any(w => w.proto.Visible);
+        public override bool Visible => AvirMagic.On && Ways.Any(w => w.proto.Visible);   // a group shows if any of its ways can be done
         protected override DesignationDef Designation => DefDatabase<DesignationDef>.GetNamedSilentFail(Ways.FirstOrDefault()?.key ?? "");
         public override string Label => Name + ": " + (Fixed?.label ?? "as the ground says");
         public override string Desc => Name + ". " + (Fixed != null ? Fixed.note : AutoNote) + "\n\nThe way is switched on the panel that opens with the order.";
@@ -185,9 +185,9 @@ namespace Avir.Magic
         protected override string AutoNote => "Whoever here can: the quagmire floods it for 30 days, else silt for 15 days. Blood's water is for good - it is laid only where nothing else can, or when chosen.";
         protected override IEnumerable<OrderWay> MakeWays() => new[]
         {
-            new OrderWay { key = "Avir_2Moat", label = "Moat - 30 days (quagmire)", note = "The quagmire (water, earth; an adept of water) floods the ground into shallow water for 30 days.", proto = new Designator_2Moat() },
-            new OrderWay { key = "Avir_2SiltWater", label = "Water - 15 days (silt)", note = "Silt (water, earth; an adept of earth) turns the ground into shallow water for 15 days.", proto = new Designator_2SiltWater() },
-            new OrderWay { key = "Avir_ArcaneWater", label = "Water for good (blood)", note = "Blood (life and water) turns natural stone ground into shallow water - for good. Earth can make it stone again.", proto = new Designator_ArcaneWater() },
+            new OrderWay { key = "Avir_2Moat", label = "Moat - 30 days", note = "The quagmire (water, earth; an adept of water) floods the ground into shallow water for 30 days.", proto = new Designator_2Moat() },
+            new OrderWay { key = "Avir_2SiltWater", label = "Water - 15 days", note = "Silt (water, earth; an adept of earth) turns the ground into shallow water for 15 days.", proto = new Designator_2SiltWater() },
+            new OrderWay { key = "Avir_ArcaneWater", label = "Water for good", note = "Blood (life and water) turns natural stone ground into shallow water - for good. Earth can make it stone again.", proto = new Designator_ArcaneWater() },
         };
         protected override OrderWay Auto(IntVec3 c) => FirstAble(c, "Avir_2Moat", "Avir_2SiltWater") is OrderWay w && (ColonyCan(Map, w.key) || !ColonyCan(Map, "Avir_ArcaneWater") || !Takes(Way("Avir_ArcaneWater"), c)) ? w : Takes(Way("Avir_ArcaneWater"), c) ? Way("Avir_ArcaneWater") : null;
     }
@@ -200,8 +200,8 @@ namespace Avir.Magic
         protected override string AutoNote => "Whoever here can: silt makes it ground for 15 days, else earth makes it rough stone for good.";
         protected override IEnumerable<OrderWay> MakeWays() => new[]
         {
-            new OrderWay { key = "Avir_2SiltLand", label = "Ground - 15 days (silt)", note = "Silt turns shallow water into ground for 15 days.", proto = new Designator_2SiltLand() },
-            new OrderWay { key = "Avir_ArcaneStone", label = "Stone for good (earth)", note = "Earth turns shallow water into the rough stone of this land - for good.", proto = new Designator_ArcaneStone() },
+            new OrderWay { key = "Avir_2SiltLand", label = "Ground - 15 days", note = "Silt turns shallow water into ground for 15 days.", proto = new Designator_2SiltLand() },
+            new OrderWay { key = "Avir_ArcaneStone", label = "Stone for good", note = "Earth turns shallow water into the rough stone of this land - for good.", proto = new Designator_ArcaneStone() },
         };
         protected override OrderWay Auto(IntVec3 c) => FirstAble(c, "Avir_2SiltLand", "Avir_ArcaneStone");
     }
@@ -214,7 +214,7 @@ namespace Avir.Magic
         protected override string AutoNote => "Whoever here can: the bog enriches the soil for 15 days, else ash feeds it for 10; where neither can, a growing plant is quickened.";
         protected override IEnumerable<OrderWay> MakeWays() => new[]
         {
-            new OrderWay { key = "Avir_ArcaneEnrich", label = "Rich soil - 15 days (bog)", note = "The bog (water, earth) makes poor ground arcane soil, soil - rich arcane soil, for 15 days.", proto = new Designator_ArcaneEnrich() },
+            new OrderWay { key = "Avir_ArcaneEnrich", label = "Rich soil - 15 days", note = "The bog (water, earth) makes poor ground arcane soil, soil - rich arcane soil, for 15 days.", proto = new Designator_ArcaneEnrich() },
             new OrderWay { key = "Avir_2Ash", label = "Ash - 10 days", note = "Fire, earth and air let ash fall: +20% fertility for ten days.", proto = new Designator_2Ash() },
             new OrderWay { key = "Avir_ArcaneGrowth", label = "Quicken growth", note = "Water or earth quicken a growing plant, once a day for each spot, until it is grown.", proto = new Designator_ArcaneGrowth() },
         };

@@ -276,7 +276,7 @@ namespace Avir.Magic
     {
         public Designator_LifeEmerald()
         {
-            defaultLabel = "Emerald statue (emerald)";
+            defaultLabel = "Emerald statue";
             defaultDesc = "Mark a grown plant or tree for a caster of Emerald (Life with earth, deep) to turn into an emerald statue - stone that remembers the plant, beautiful and lasting. Its life goes into the caster's store of Emerald. Another order of Emerald brings a statue back to life.";
             icon = ArcaneIcons.For("Avir_LifeEmerald", "UI/Designators/SmoothSurface");
         }

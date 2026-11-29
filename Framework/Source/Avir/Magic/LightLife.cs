@@ -220,7 +220,7 @@ namespace Avir.Magic
         protected override DesignationDef Designation => DefDatabase<DesignationDef>.GetNamedSilentFail("Avir_LifeLightGarden");
         public Designator_LifeLightGarden()
         {
-            defaultLabel = "Shining flower (Light and Life)";
+            defaultLabel = "Shining flower";
             defaultDesc = "Mark fertile ground for a mage of Light and Life to plant a shining flower of this land's climate: it lights the ground at night, lives on without growing old, and is a living reflector for every spell of Light.";
             icon = ArcaneIcons.For("Avir_LifeLightGarden", "UI/Designators/Harvest");
         }

@@ -35,7 +35,7 @@
   </DesignationDef>
   <WorkGiverDef>
     <defName>Avir_LifeBathSteam</defName>
-    <label>raise bath steam (Fever)</label>
+    <label>raise bath steam</label>
     <giverClass>Avir.Magic.WorkGiver_LifeBathSteam</giverClass>
     <workType>Avir_MagicWork</workType>
     <verb>raise steam at</verb>

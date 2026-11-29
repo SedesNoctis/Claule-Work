@@ -169,6 +169,9 @@ namespace Avir
     public class PawnsArrivalModeWorker_AvirFlyInCenter : PawnsArrivalModeWorker_AvirFlyIn
     {
         protected override bool IntoColony => true;
+        // its own Arrive (only the base call): Vanilla Expanded patches every worker's Arrive by its type, and an inherited one
+        // it cannot patch twice - it logged an error on every start
+        public override void Arrive(List<Pawn> pawns, IncidentParms parms) => base.Arrive(pawns, parms);
     }
 
     /// <summary>The player's Soar landing at a place: on a map that is there - at the cell chosen; on a tile with no

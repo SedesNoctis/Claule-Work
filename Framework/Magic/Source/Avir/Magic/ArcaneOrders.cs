@@ -111,6 +111,35 @@ namespace Avir.Magic
 
     // ================================================================== the orders
 
+    /// <summary>Is there a caster on the current map who can do the work an order lays? (the author, 29 Nov: no caster -
+    /// no sense in the order). Dev mode and god mode show every order. Asked every frame by the gizmos, so kept a second.</summary>
+    public static class ArcaneOrderReach
+    {
+        private static readonly Dictionary<string, bool> cache = new Dictionary<string, bool>();
+        private static int stamp = -1;
+
+        public static bool Shows(string key)
+        {
+            if (Prefs.DevMode || DebugSettings.godMode) return true;
+            Map map = Find.CurrentMap;
+            if (map == null) return false;
+            int now = (int)(Time.realtimeSinceStartup);
+            if (now != stamp) { cache.Clear(); stamp = now; }
+            key = key ?? "";
+            if (cache.TryGetValue(key, out bool v)) return v;
+            v = false;
+            foreach (Pawn p in map.mapPawns.FreeColonistsSpawned)
+            {
+                Hediff_ArcaneCore c = Mages.Core(p);
+                if (c == null) continue;
+                // a work the rules do not weigh yet (the Light works, raising rock...) - any caster will do
+                if (ArcaneWork.KindsOf(key, c) == null || ArcaneWork.CanDo(c, key)) { v = true; break; }
+            }
+            cache[key] = v;
+            return v;
+        }
+    }
+
     public abstract class Designator_Arcane : Designator_Cells
     {
         protected Designator_Arcane()
@@ -120,7 +149,8 @@ namespace Avir.Magic
             soundDragChanged = SoundDefOf.Designate_DragStandard_Changed;
             soundSucceeded = SoundDefOf.Designate_Mine;
         }
-        public override bool Visible => AvirMagic.On;
+        // an order shows only when a caster on this map can carry it out (the author, 29 Nov); dev mode shows all
+        public override bool Visible => AvirMagic.On && ArcaneOrderReach.Shows(Designation?.defName);
         public override DrawStyleCategoryDef DrawStyleCategory => DrawStyleCategoryDefOf.FilledRectangle;
         public override void DesignateSingleCell(IntVec3 c) => Map.designationManager.AddDesignation(new Designation(c, Designation));
     }
@@ -226,7 +256,7 @@ namespace Avir.Magic
     {
         public Designator_ArcaneEnrich()
         {
-            defaultLabel = "Enrich soil (bog)";
+            defaultLabel = "Enrich soil";
             defaultDesc = "Mark ground for a caster of the bog (water and earth) to enrich: sand, gravel and poor ground become arcane soil, soil and arcane soil - rich arcane soil, damp and dark, better than any plain soil - for " + ArcaneWorks.EnrichDays + " days, then it goes back to what it was.";
             icon = ArcaneIcons.For(Designation?.defName, "UI/Designators/PlantsHarvest");
         }
@@ -240,7 +270,7 @@ namespace Avir.Magic
     {
         public Designator_ArcaneWater()
         {
-            defaultLabel = "Arcane water (blood)";
+            defaultLabel = "Arcane water";
             defaultDesc = "Mark natural stone ground for a caster of Blood (life and water) to turn into shallow water - for good. A caster of earth can make it stone again (Water to stone).";
             icon = ArcaneIcons.For(Designation?.defName, "UI/Designators/SmoothSurface");
         }
@@ -253,7 +283,7 @@ namespace Avir.Magic
     {
         public Designator_ArcaneHotSpring()
         {
-            defaultLabel = "Hot spring (steam)";
+            defaultLabel = "Hot spring";
             defaultDesc = "Mark water for a caster of steam (fire and water) to warm into a hot spring - for three days, then it cools. A joy to sit in; casters of water and fire meditate quicker in it. Odyssey only.";
             icon = ArcaneIcons.For(Designation?.defName, "UI/Designators/SmoothSurface");
         }
@@ -272,7 +302,7 @@ namespace Avir.Magic
     {
         public Designator_ArcaneStone()
         {
-            defaultLabel = "Water to stone (earth)";
+            defaultLabel = "Water to stone";
             defaultDesc = "Mark shallow water for a caster of earth to turn into the rough stone of this land - for good.";
             icon = ArcaneIcons.For(Designation?.defName, "UI/Designators/SmoothSurface");
         }

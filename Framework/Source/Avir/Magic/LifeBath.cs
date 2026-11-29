@@ -63,7 +63,7 @@ namespace Avir.Magic
     {
         public Designator_LifeBathSteam()
         {
-            defaultLabel = "Bath steam (Fever)";
+            defaultLabel = "Bath steam";
             defaultDesc = "Mark a cell in a small closed room for a caster of Fever (Life with fire and water) to raise a light magical steam there - a bath. About one source to ten cells; put seats in the room. The caster renews the steam when it runs low.";
             icon = ArcaneIcons.For("Avir_LifeBathSteam", "UI/Designators/SmoothSurface");
         }

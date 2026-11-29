@@ -38,7 +38,7 @@ namespace Avir.Magic
         protected override string Key => "Avir_LightCrystalStore";
         public Designator_LightCrystalStore()
         {
-            defaultLabel = "Light crystal (Crystal)";
+            defaultLabel = "Light crystal";
             defaultDesc = "Mark a cell for a mage of the Crystal (Light and Earth) to raise a light crystal: it shines at all hours for about five days, no power needed; its colour can be changed. A reflector too - it answers every spell of Light at a steady share.";
             icon = ArcaneIcons.For("Avir_LightCrystalStore", "UI/Designators/SmoothSurface");
         }
@@ -49,7 +49,7 @@ namespace Avir.Magic
         protected override string Key => "Avir_LightCrystalSun";
         public Designator_LightCrystalSun()
         {
-            defaultLabel = "Sun crystal (Crystal)";
+            defaultLabel = "Sun crystal";
             defaultDesc = "Mark a cell for a mage of the Crystal (Light and Earth) to raise a sun crystal: it burns by day like a sun lamp - plants grow under it - and goes out at night, for about five days, no power needed; its colour can be changed. A reflector too.";
             icon = ArcaneIcons.For("Avir_LightCrystalSun", "UI/Designators/SmoothSurface");
         }

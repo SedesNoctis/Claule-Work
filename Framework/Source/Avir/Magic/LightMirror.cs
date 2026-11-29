@@ -224,7 +224,7 @@ namespace Avir.Magic
         protected override DesignationDef Designation => DefDatabase<DesignationDef>.GetNamedSilentFail("Avir_GlowWaterStill");
         public Designator_GlowWaterStill()
         {
-            defaultLabel = "Still shining water (Mirror)";
+            defaultLabel = "Still shining water";
             defaultDesc = "Mark water - shallow ground water or a pool - for a mage of the Mirror (Light and Water) to make it shine for good: it never fades, lights the ground round it like a lamp at all hours with no power, and flasks of shining water are filled at it. A reflector and a way out for the Mirror too, answering every spell of Light at a steady share.";
             icon = ArcaneIcons.For("Avir_GlowWaterStill", "UI/Designators/SmoothSurface");
         }
@@ -242,7 +242,7 @@ namespace Avir.Magic
         protected override DesignationDef Designation => DefDatabase<DesignationDef>.GetNamedSilentFail("Avir_GlowFlask");
         public Designator_GlowFlask()
         {
-            defaultLabel = "Fill shining flasks (Mirror)";
+            defaultLabel = "Fill shining flasks";
             defaultDesc = "Mark still shining water for a mage of the Mirror to fill " + MirrorWorks.FlasksPerWork + " flasks of it. A mage of the Mirror carrying one may cast from itself (one flask a cast); anyone may throw one to lay shining water where it lands.";
             icon = ArcaneIcons.For("Avir_GlowFlask", "UI/Designators/SmoothSurface");
         }
