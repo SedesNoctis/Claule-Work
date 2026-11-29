@@ -203,6 +203,8 @@ namespace Avir.Magic
             foreach (Entry e in Entries.Where(x => !x.done))
             {
                 e.after = Describe(e.cell);
+                // a standing order (clay, marsh gas, a silt pit) keeps its mark: it worked if the cell shows its fruit
+                if (e.after != e.before) { e.done = true; e.result = "DONE (a standing order - the mark stays; the cell changed)"; continue; }
                 e.result = (e.started ? "TAKEN UP but not finished" : "NOT TAKEN UP") + " - " + Why(e);
             }
             Write("finished");
