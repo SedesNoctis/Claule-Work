@@ -83,7 +83,16 @@ namespace Avir.Magic
         {
             try
             {
-                Pawn p = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, mustBeCapableOfViolence: false));
+                // a pawn whose life story bars no work (an "Incompetent" archmage could not mine or build even by magic -
+                // the second run did nothing for 13 hours)
+                Pawn p = null;
+                for (int tries = 0; tries < 60; tries++)
+                {
+                    Pawn q = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, mustBeCapableOfViolence: false));
+                    if (p != null) p.Discard();
+                    p = q;
+                    if (p.CombinedDisabledWorkTags == WorkTags.None) break;
+                }
                 IntVec3 c = CellFinder.RandomClosewalkCellNear(at, m, 4);
                 GenSpawn.Spawn(p, c, m);
                 Mages.Gift(p, Mages.Learned);
@@ -139,8 +148,13 @@ namespace Avir.Magic
             e.before = Describe(cell);
             try { d.DesignateSingleCell(cell); }
             catch (Exception ex) { e.done = true; e.result = "ERROR marking: " + ex.GetType().Name + ": " + ex.Message; return; }
-            if (e.def != null && map.designationManager.DesignationAt(cell, e.def) == null && map.designationManager.AllDesignationsAt(cell).Count == 0)
-            { e.done = true; e.result = "the order took the cell but laid no designation"; }
+            if (e.def != null && map.designationManager.DesignationAt(cell, e.def) == null)
+            {
+                // some orders mark another cell than the one clicked (a geyser - at its own cell)
+                Designation near = map.designationManager.SpawnedDesignationsOfDef(e.def).FirstOrDefault(x => x.target.Cell.DistanceTo(cell) <= 2.5f);
+                if (near != null) { e.cell = near.target.Cell; used.Add(e.cell); }
+                else if (map.designationManager.AllDesignationsAt(cell).Count == 0) { e.done = true; e.result = "the order took the cell but laid no designation"; }
+            }
         }
 
         private static string SafeLabel(Designator d) { try { return d.Label; } catch { return d.GetType().Name; } }
@@ -158,7 +172,7 @@ namespace Avir.Magic
         {
             if (!running || map == null || Find.CurrentMap != map) return;
             int now = Find.TickManager.TicksGame;
-            foreach (Pawn p in Testers) { Hediff_ArcaneCore c = Mages.Core(p); if (c != null) c.arcana = c.Capacity; }   // kept full: the test is of the works, not of the store
+            foreach (Pawn p in Testers) { Hediff_ArcaneCore c = Mages.Core(p); if (c != null) c.arcana = c.Capacity; if (p?.needs?.food != null) p.needs.food.CurLevelPercentage = 1f; if (p?.needs?.rest != null) p.needs.rest.CurLevelPercentage = 1f; }   // arcana, food, rest kept full: the test is of the works, not of the store
             foreach (Entry e in Entries)
             {
                 if (e.done) continue;
@@ -196,19 +210,28 @@ namespace Avir.Magic
 
         private static string Why(Entry e)
         {
-            Pawn p = Testers.FirstOrDefault(x => x != null && x.Spawned && !x.Dead);
-            if (p == null) return "no archmage left alive";
+            var alive = Testers.Where(x => x != null && x.Spawned && !x.Dead).ToList();
+            if (alive.Count == 0) return "no archmage left alive";
+            return string.Join(" || ", alive.Select(p => p.LabelShort + ": " + WhyFor(e, p)));
+        }
+
+        private static string WhyFor(Entry e, Pawn p)
+        {
             var why = new List<string>();
             Hediff_ArcaneCore c = Mages.Core(p);
             if (e.def != null && c != null && ArcaneWork.KindsOf(e.def.defName, c) != null) { string w = ArcaneWork.Why(c, e.def.defName); if (w != null) why.Add("rules: " + w); }
             if (!p.CanReach(e.cell, PathEndMode.Touch, Danger.Deadly)) why.Add("cannot reach the cell");
             var takers = new List<string>(); var errs = new List<string>();
-            foreach (WorkGiverDef g in DefDatabase<WorkGiverDef>.AllDefsListForReading.Where(x => x.workType != null && x.workType.defName == "Avir_MagicWork"))
+            var givers = DefDatabase<WorkGiverDef>.AllDefsListForReading.Where(x => x.Worker is WorkGiver_Scanner && (x.workType?.defName == "Avir_MagicWork" || x.defName.StartsWith("Avir_"))).ToList();
+            var own = e.def == null ? givers : givers.Where(g => g.defName == e.def.defName || Uses((WorkGiver_Scanner)g.Worker, e.def)).ToList();
+            if (own.Count == 0) own = givers;
+            foreach (WorkGiverDef g in own)
             {
-                if (!(g.Worker is WorkGiver_Scanner s)) continue;
+                var s = (WorkGiver_Scanner)g.Worker;
+                if (own.Count == givers.Count && !s.HasJobOnCell(p, e.cell, true) && !e.cell.GetThingList(map).Any(t => s.HasJobOnThing(p, t, true))) continue;
+                if (g.workType != null && p.workSettings != null) { int pr = p.workSettings.GetPriority(g.workType); if (pr == 0) takers.Add(g.defName + ": its work type " + g.workType.defName + " is OFF for him" + (p.WorkTypeIsDisabled(g.workType) ? " (barred by his story)" : "")); }
                 // only the givers of this order's own designation (or any, when the order's designation is unknown); each asked
                 // twice - by itself (as a caster looks for work) and forced (as when the player orders it by hand)
-                if (e.def != null && g.defName != e.def.defName && !(g.Worker is WorkGiver_Scanner sc && Uses(sc, e.def))) continue;
                 try
                 {
                     bool self = s.HasJobOnCell(p, e.cell, false), forced = s.HasJobOnCell(p, e.cell, true);
@@ -240,6 +263,9 @@ namespace Avir.Magic
                     "game hours since start: " + ((Find.TickManager.TicksGame - startTick) / 2500f).ToString("0.0") + ", archmages: " + Testers.Count,
                     ""
                 };
+                foreach (Pawn p in Testers.Where(x => x != null))
+                    lines.Add("ARCHMAGE " + p.LabelShort + ": " + (p.Dead ? "dead" : p.CurJobDef?.defName ?? "no job") + ", food " + ((p.needs?.food?.CurLevelPercentage ?? 1f) * 100f).ToString("0") + "%, barred work: " + p.CombinedDisabledWorkTags + (p.InMentalState ? ", mental state " + p.MentalStateDef.defName : ""));
+                lines.Add("");
                 foreach (Entry e in Entries)
                     lines.Add(e.key + " | " + e.label + " | cell " + e.cell + " | before: " + e.before + " | after: " + (e.after ?? "-") + " | " + (e.result ?? (e.started ? "in work" : "waiting")));
                 Directory.CreateDirectory(Path.GetDirectoryName(FilePath));

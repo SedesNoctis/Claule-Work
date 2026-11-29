@@ -653,3 +653,27 @@ namespace Avir.Magic
         }
     }
 }
+
+namespace Avir.Magic
+{
+    /// <summary>The arcane orders laid on cells were never taken up by a caster by himself - only when ordered by hand (the
+    /// author, 29 Nov, Fix281): the game scans a work giver's cells only when its def says scanCells, and none of ours did,
+    /// so a caster looked only at things. Every arcane work giver that lists cells of its own is made to scan them.</summary>
+    [Verse.StaticConstructorOnStartup]
+    public static class ArcaneWorkScanCells
+    {
+        static ArcaneWorkScanCells()
+        {
+            int n = 0;
+            foreach (RimWorld.WorkGiverDef d in Verse.DefDatabase<RimWorld.WorkGiverDef>.AllDefsListForReading)
+            {
+                if (d.scanCells || d.workType == null || d.workType.defName != "Avir_MagicWork") continue;
+                if (!(d.Worker is RimWorld.WorkGiver_Scanner s)) continue;
+                var m = s.GetType().GetMethod("PotentialWorkCellsGlobal", new[] { typeof(Verse.Pawn) });
+                if (m == null || m.DeclaringType == typeof(RimWorld.WorkGiver_Scanner)) continue;   // a giver of things only
+                d.scanCells = true; n++;
+            }
+            Verse.Log.Message("[Avir] arcane works scanning cells: " + n);
+        }
+    }
+}
