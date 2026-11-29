@@ -34,7 +34,7 @@ namespace Avir.Magic
             if (old != null) { old.charge += charge; old.warned = false; FleckMaker.ThrowLightningGlow(old.DrawPos, map, 2f); return old; }
             var g = (KeptGlobe)ThingMaker.MakeThing(def);
             g.charge = charge; g.maker = maker;
-            if (maker?.Faction != null) g.SetFaction(maker.Faction);
+            if (maker?.Faction != null && g.def.CanHaveFaction) g.SetFaction(maker.Faction);
             GenSpawn.Spawn(g, c, map);
             FleckMaker.ThrowLightningGlow(c.ToVector3Shifted(), map, 2f);
             MagicSounds.Play("Second:BallLightning", c, map, 0.8f, 0);
