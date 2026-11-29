@@ -1,0 +1,244 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Avir.Ritualistics;
+using LudeonTK;
+using RimWorld;
+using UnityEngine;
+using Verse;
+using Verse.AI;
+
+namespace Avir.Magic
+{
+    /// <summary>The arcane works tried by themselves (the author, 29 Nov: "I cannot test every feature of the casters by hand").
+    /// One dev action: three archmages (every element at Grandmaster, arcana kept full, only magic work), every arcane order
+    /// marked on the nearest cell that takes it, the game run fast, and each order watched - taken up? finished? what the cell
+    /// became? If not - why (the rules, no work giver takes the cell, cannot reach). The report goes to the log and to
+    /// Config/Avir/ArcaneWorksTest.txt, so Claude reads it from the logs without the author having to look.</summary>
+    public static class WorksTest
+    {
+        public class Entry
+        {
+            public string label, key;
+            public IntVec3 cell;
+            public DesignationDef def;
+            public string before, after, result;
+            public bool started, done;
+            public int doneTick;
+        }
+
+        public static readonly List<Entry> Entries = new List<Entry>();
+        public static readonly List<Pawn> Testers = new List<Pawn>();
+        public static Map map;
+        public static int startTick, untilTick;
+        public static bool running;
+        private static readonly RuneKind[] All = { RuneKind.Fire, RuneKind.Water, RuneKind.Earth, RuneKind.Air, RuneKind.Life, RuneKind.Light };
+
+        public static string FilePath => Path.Combine(GenFilePaths.ConfigFolderPath, "Avir", "ArcaneWorksTest.txt");
+
+        [DebugAction("Magic", "Arcane works: TEST ALL (archmages, every order marked, report)", actionType = DebugActionType.ToolMap, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void Run() => Start(Find.CurrentMap, Verse.UI.MouseCell());
+
+        /// <summary>Config/Avir/autotest.flag: the test starts by itself a little after a new game (quicktest) begins, by the
+        /// first colonist; the flag is removed. So Claude can run it with no clicks in the game.</summary>
+        public static string FlagPath => Path.Combine(GenFilePaths.ConfigFolderPath, "Avir", "autotest.flag");
+
+        public static void Start(Map m, IntVec3 at)
+        {
+            if (!AvirMagic.On) { Messages.Message("Magic is off.", MessageTypeDefOf.RejectInput, false); return; }
+            map = m;
+            Entries.Clear(); Testers.Clear();
+            for (int i = 0; i < 3; i++) { Pawn p = MakeArchmage(map, at); if (p != null) Testers.Add(p); }
+            var used = new HashSet<IntVec3>();
+            foreach (Designator_Arcane d in AllOrders()) Mark(d, at, used);
+            startTick = Find.TickManager.TicksGame;
+            untilTick = startTick + GenDate.TicksPerDay * 2;
+            running = true;
+            if (Current.Game.GetComponent<GameComponent_WorksTest>() == null) Current.Game.components.Add(new GameComponent_WorksTest(Current.Game));
+            Find.TickManager.CurTimeSpeed = TimeSpeed.Ultrafast;
+            Write("started");
+            Messages.Message("Arcane works test: " + Entries.Count + " orders, " + Testers.Count + " archmages. Report: " + FilePath, MessageTypeDefOf.NeutralEvent, false);
+        }
+
+        [DebugAction("Magic", "Arcane works: test report now (and stop)", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void ReportNow() { if (Entries.Count > 0) Finish(); }
+
+        // ------------------------------------------------------------------ the orders and the casters
+
+        private static IEnumerable<Designator_Arcane> AllOrders()
+        {
+            var seen = new HashSet<Type>();
+            foreach (DesignationCategoryDef cat in DefDatabase<DesignationCategoryDef>.AllDefsListForReading)
+                foreach (Designator d in cat.AllResolvedDesignators)
+                {
+                    IEnumerable<Designator_Arcane> list = d is Designator_ArcaneGroup g ? g.Protos : d is Designator_Arcane a ? new[] { a } : Enumerable.Empty<Designator_Arcane>();
+                    foreach (Designator_Arcane x in list)
+                        if (x != null && seen.Add(x.GetType())) yield return x;
+                }
+        }
+
+        private static Pawn MakeArchmage(Map m, IntVec3 at)
+        {
+            try
+            {
+                Pawn p = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, mustBeCapableOfViolence: false));
+                IntVec3 c = CellFinder.RandomClosewalkCellNear(at, m, 4);
+                GenSpawn.Spawn(p, c, m);
+                p.Name = new NameTriple("Test", "Archmage " + (Testers.Count + 1), "Archmage");
+                Mages.Gift(p, Mages.Learned);
+                Hediff_ArcaneCore core = Mages.Core(p);
+                if (core == null) return p;
+                foreach (RuneKind k in All) core.xp[k] = MageClass.StageAt[MageClass.StageAt.Length - 1];
+                MageClass.Grow(core);
+                core.arcana = core.Capacity;
+                core.workFrom.Clear();
+                p.workSettings?.EnableAndInitialize();
+                foreach (WorkTypeDef w in DefDatabase<WorkTypeDef>.AllDefsListForReading)
+                    if (!p.WorkTypeIsDisabled(w)) p.workSettings.SetPriority(w, w.defName == "Avir_MagicWork" ? 1 : 0);
+                p.Notify_DisabledWorkTypesChanged();
+                return p;
+            }
+            catch (Exception e) { Log.Error("[Avir works test] could not make an archmage: " + e); return null; }
+        }
+
+        private static void Mark(Designator_Arcane d, IntVec3 at, HashSet<IntVec3> used)
+        {
+            var e = new Entry { label = SafeLabel(d), key = d.GetType().Name };
+            try { e.def = d.TestDesignation; e.key = e.def?.defName ?? e.key; } catch { }
+            Entries.Add(e);
+            IntVec3 cell = IntVec3.Invalid;
+            string err = null;
+            try
+            {
+                foreach (IntVec3 c in GenRadial.RadialCellsAround(at, 40f, true).Concat(map.AllCells.OrderBy(x => x.DistanceToSquared(at))))
+                {
+                    if (!c.InBounds(map) || used.Contains(c)) continue;
+                    AcceptanceReport r;
+                    try { r = d.CanDesignateCell(c); } catch (Exception ex) { err = ex.GetType().Name + ": " + ex.Message; break; }
+                    if (r.Accepted) { cell = c; break; }
+                }
+            }
+            catch (Exception ex) { err = ex.GetType().Name; }
+            if (err != null) { e.done = true; e.result = "ERROR in the order's own check: " + err; return; }
+            if (!cell.IsValid) { e.done = true; e.result = "NO CELL on this map takes the order (needs ground/water/rock/item that is not here)"; return; }
+            e.cell = cell; used.Add(cell);
+            e.before = Describe(cell);
+            try { d.DesignateSingleCell(cell); }
+            catch (Exception ex) { e.done = true; e.result = "ERROR marking: " + ex.GetType().Name + ": " + ex.Message; return; }
+            if (e.def != null && map.designationManager.DesignationAt(cell, e.def) == null && map.designationManager.AllDesignationsAt(cell).Count == 0)
+            { e.done = true; e.result = "the order took the cell but laid no designation"; }
+        }
+
+        private static string SafeLabel(Designator d) { try { return d.Label; } catch { return d.GetType().Name; } }
+
+        private static string Describe(IntVec3 c)
+        {
+            string t = c.GetTerrain(map)?.defName ?? "?";
+            var things = c.GetThingList(map).Where(x => !(x is Pawn) && x.def.category != ThingCategory.Mote && x.def.category != ThingCategory.Filth).Select(x => x.def.defName).ToList();
+            return t + (things.Count > 0 ? " + " + string.Join(", ", things) : "");
+        }
+
+        // ------------------------------------------------------------------ watching
+
+        public static void Tick()
+        {
+            if (!running || map == null || Find.CurrentMap != map) return;
+            int now = Find.TickManager.TicksGame;
+            foreach (Pawn p in Testers) { Hediff_ArcaneCore c = Mages.Core(p); if (c != null) c.arcana = c.Capacity; }   // kept full: the test is of the works, not of the store
+            foreach (Entry e in Entries)
+            {
+                if (e.done) continue;
+                if (!e.started && Testers.Any(p => Targets(p?.CurJob, e.cell))) e.started = true;
+                bool marked = e.def != null ? map.designationManager.DesignationAt(e.cell, e.def) != null : map.designationManager.AllDesignationsAt(e.cell).Count > 0;
+                if (!marked)
+                {
+                    e.done = true; e.doneTick = now; e.after = Describe(e.cell);
+                    e.result = (e.after == e.before ? "order gone, the cell is UNCHANGED" : "DONE") + " in " + ((now - startTick) / 2500f).ToString("0.0") + " h";
+                }
+            }
+            if (now % 2500 == 0) Write("running");
+            if (now >= untilTick || Entries.All(e => e.done)) Finish();
+        }
+
+        private static bool Targets(Job j, IntVec3 c)
+        {
+            if (j == null) return false;
+            return j.targetA.Cell == c || j.targetB.Cell == c || j.targetC.Cell == c || (j.targetQueueA != null && j.targetQueueA.Any(t => t.Cell == c));
+        }
+
+        private static void Finish()
+        {
+            running = false;
+            foreach (Entry e in Entries.Where(x => !x.done))
+            {
+                e.after = Describe(e.cell);
+                e.result = (e.started ? "TAKEN UP but not finished" : "NOT TAKEN UP") + " - " + Why(e);
+            }
+            Write("finished");
+            int ok = Entries.Count(e => e.result != null && e.result.StartsWith("DONE"));
+            Log.Warning("[Avir works test] finished: " + ok + " of " + Entries.Count + " done. Report: " + FilePath);
+            Messages.Message("Arcane works test finished: " + ok + " of " + Entries.Count + " done. Report: " + FilePath, MessageTypeDefOf.NeutralEvent, false);
+        }
+
+        private static string Why(Entry e)
+        {
+            Pawn p = Testers.FirstOrDefault(x => x != null && x.Spawned && !x.Dead);
+            if (p == null) return "no archmage left alive";
+            var why = new List<string>();
+            Hediff_ArcaneCore c = Mages.Core(p);
+            if (e.def != null && c != null && ArcaneWork.KindsOf(e.def.defName, c) != null) { string w = ArcaneWork.Why(c, e.def.defName); if (w != null) why.Add("rules: " + w); }
+            if (!p.CanReach(e.cell, PathEndMode.Touch, Danger.Deadly)) why.Add("cannot reach the cell");
+            var takers = new List<string>(); var errs = new List<string>();
+            foreach (WorkGiverDef g in DefDatabase<WorkGiverDef>.AllDefsListForReading.Where(x => x.workType != null && x.workType.defName == "Avir_MagicWork"))
+            {
+                if (!(g.Worker is WorkGiver_Scanner s)) continue;
+                try
+                {
+                    if (s.HasJobOnCell(p, e.cell, true)) takers.Add(g.defName);
+                    else foreach (Thing t in e.cell.GetThingList(map)) if (s.HasJobOnThing(p, t, true)) { takers.Add(g.defName + " (on " + t.def.defName + ")"); break; }
+                }
+                catch (Exception ex) { errs.Add(g.defName + ": " + ex.GetType().Name); }
+            }
+            why.Add(takers.Count == 0 ? "no work giver takes this cell" : "work givers that would take it: " + string.Join(", ", takers));
+            if (errs.Count > 0) why.Add("ERRORS in: " + string.Join("; ", errs));
+            return string.Join("; ", why);
+        }
+
+        private static void Write(string state)
+        {
+            try
+            {
+                var lines = new List<string>
+                {
+                    "Arcane works test - " + state + " - build " + Avir.AvirDiag.BuildStamp,
+                    "game hours since start: " + ((Find.TickManager.TicksGame - startTick) / 2500f).ToString("0.0") + ", archmages: " + Testers.Count,
+                    ""
+                };
+                foreach (Entry e in Entries)
+                    lines.Add(e.key + " | " + e.label + " | cell " + e.cell + " | before: " + e.before + " | after: " + (e.after ?? "-") + " | " + (e.result ?? (e.started ? "in work" : "waiting")));
+                Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
+                File.WriteAllLines(FilePath, lines);
+                if (state == "finished") Log.Message("[Avir works test]\n" + string.Join("\n", lines));
+            }
+            catch (Exception ex) { Log.Error("[Avir works test] could not write the report: " + ex); }
+        }
+    }
+
+    public class GameComponent_WorksTest : GameComponent
+    {
+        private int autoAt = -1;
+        public GameComponent_WorksTest(Game game) { }
+        public override void StartedNewGame() { try { if (File.Exists(WorksTest.FlagPath)) { File.Delete(WorksTest.FlagPath); autoAt = 600; } } catch { } }
+        public override void GameComponentTick()
+        {
+            if (autoAt > 0 && --autoAt == 0)
+            {
+                Map m = Find.CurrentMap ?? Find.AnyPlayerHomeMap;
+                Pawn first = m?.mapPawns.FreeColonistsSpawned.FirstOrDefault();
+                if (m != null) WorksTest.Start(m, first?.Position ?? m.Center);
+            }
+            if (WorksTest.running) WorksTest.Tick();
+        }
+    }
+}

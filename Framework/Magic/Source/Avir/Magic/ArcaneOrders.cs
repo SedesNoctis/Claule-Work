@@ -153,6 +153,7 @@ namespace Avir.Magic
         public override bool Visible => AvirMagic.On && ArcaneOrderReach.Shows(Designation?.defName);
         public override DrawStyleCategoryDef DrawStyleCategory => DrawStyleCategoryDefOf.FilledRectangle;
         public override void DesignateSingleCell(IntVec3 c) => Map.designationManager.AddDesignation(new Designation(c, Designation));
+        public DesignationDef TestDesignation => Designation;   // for the works test (WorksTest)
     }
 
     /// <summary>Where a caster is to raise plain rock - of the stone the player chose (a list, as stone furniture's is).</summary>

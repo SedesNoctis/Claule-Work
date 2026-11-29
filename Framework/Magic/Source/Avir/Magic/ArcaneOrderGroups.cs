@@ -35,6 +35,7 @@ namespace Avir.Magic
         protected abstract OrderWay Auto(IntVec3 c);
 
         protected List<OrderWay> Ways => ways ?? (ways = MakeWays().Where(w => w.proto != null).ToList());
+        public IEnumerable<Designator_Arcane> Protos => Ways.Select(w => w.proto);   // for the works test
         protected OrderWay Way(string key) => Ways.FirstOrDefault(w => w.key == key);
         private int Chosen { get => chosen.TryGetValue(GetType(), out int i) ? i : 0; set => chosen[GetType()] = value; }
         private OrderWay Fixed => Chosen > 0 && Chosen <= Ways.Count ? Ways[Chosen - 1] : null;
