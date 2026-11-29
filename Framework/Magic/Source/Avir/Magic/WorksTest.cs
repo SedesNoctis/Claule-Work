@@ -52,6 +52,7 @@ namespace Avir.Magic
             Entries.Clear(); Testers.Clear();
             for (int i = 0; i < 3; i++) { Pawn p = MakeArchmage(map, at); if (p != null) Testers.Add(p); }
             var used = new HashSet<IntVec3>();
+            Prepare(at, used);
             foreach (Designator_Arcane d in AllOrders()) Mark(d, at, used);
             startTick = Find.TickManager.TicksGame;
             untilTick = startTick + GenDate.TicksPerDay * 2;
@@ -158,6 +159,22 @@ namespace Avir.Magic
                 if (near != null) { e.cell = near.target.Cell; used.Add(e.cell); }
                 else if (map.designationManager.AllDesignationsAt(cell).Count == 0) { e.done = true; e.result = "the order took the cell but laid no designation"; }
             }
+        }
+
+        /// <summary>What the map may lack, made beforehand so every order finds its place: a pool of lava (for "seal a lava
+        /// core" and "let the lava set") and still shining water on shallow water (for "fill shining flasks").</summary>
+        private static void Prepare(IntVec3 at, HashSet<IntVec3> used)
+        {
+            try
+            {
+                IntVec3 lava = CellFinder.RandomClosewalkCellNear(at + new IntVec3(10, 0, 0), map, 3);
+                if (lava.IsValid && LavaPools.Pour(map, lava)) used.Add(lava);
+                IntVec3 w = CellFinder.RandomClosewalkCellNear(at + new IntVec3(-10, 0, 0), map, 3);
+                TerrainDef shallow = DefDatabase<TerrainDef>.GetNamedSilentFail("WaterShallow");
+                if (w.IsValid && shallow != null && LightMirror.StillDef != null && w.GetEdifice(map) == null)
+                { map.terrainGrid.SetTerrain(w, shallow); GenSpawn.Spawn(LightMirror.StillDef, w, map); }
+            }
+            catch (Exception e) { Log.Warning("[Avir works test] preparing the places: " + e.GetType().Name + " " + e.Message); }
         }
 
         private static string SafeLabel(Designator d) { try { return d.Label; } catch { return d.GetType().Name; } }

@@ -181,6 +181,13 @@ namespace Avir.Magic
                 foreach (Thing x in GenRadial.RadialDistinctThingsAround(place, map, Area + 2f, true)) thingIdsBefore.Add(x.thingIDNumber);
                 groundBefore = Ground(place);
                 thingsBefore = Things(place);
+                if (t.name == "Light + Water")
+                {
+                    // the Mirror casts only through shining water: a pool of it laid beside the foe first
+                    IntVec3 w = place + new IntVec3(2, 0, 0);
+                    TerrainDef shallow = DefDatabase<TerrainDef>.GetNamedSilentFail("WaterShallow");
+                    if (w.InBounds(map) && shallow != null) { map.terrainGrid.SetTerrain(w, shallow); if (LightMirror.GlowDef != null) GenSpawn.Spawn(LightMirror.GlowDef, w, map); }
+                }
                 var s = new RitualSchema { name = "Test: " + t.name, weave = t.make() };
                 LocalTargetInfo target = t.atCell ? new LocalTargetInfo(place + new IntVec3(1, 0, 1)) : new LocalTargetInfo(foe);
                 Spells.Resolve(caster, c, s, target);
@@ -210,7 +217,9 @@ namespace Avir.Magic
             {
                 try
                 {
-                    string after = foe == null || foe.Destroyed ? "gone" : State(foe);
+                    string after = foe == null ? "gone" : foe.Dead ? "dead" : foe.Destroyed
+                        ? (map.listerThings.ThingsInGroup(ThingRequestGroup.Corpse).OfType<Corpse>().Any(cp => cp.InnerPawn == foe) ? "dead (body left)" : "VANISHED (no body left)")
+                        : State(foe);
                     string ground = Ground(place);
                     int things = Things(place);
                     var parts = new List<string>();
@@ -243,6 +252,8 @@ namespace Avir.Magic
                     foreach (Thing x in GenRadial.RadialDistinctThingsAround(place, map, Area + 2f, true).ToList())
                         if (!thingIdsBefore.Contains(x.thingIDNumber) && x != caster && !(x is Pawn pw && pw.Faction == Faction.OfPlayerSilentFail) && !x.Destroyed) x.Destroy();
                     foreach (IntVec3 x in GenRadial.RadialCellsAround(place, Area + 2f, true)) if (x.InBounds(map)) foreach (Thing f in x.GetThingList(map).OfType<Fire>().ToList()) f.Destroy();
+                    // steam and smoke spread wider than the place: clouds of ours (things) and the game's gas grid, in a wider ring
+                    foreach (Thing g in GenRadial.RadialDistinctThingsAround(place, map, 14f, true).Where(x => x is Gas_AvirCloud).ToList()) if (!g.Destroyed) g.Destroy();
                 }
             }
             catch (Exception e) { Log.Warning("[Avir spells test] cleaning after " + t.name + ": " + e.GetType().Name); }
@@ -275,7 +286,7 @@ namespace Avir.Magic
 
         private static string Diff(string a, string b)
         {
-            if (b == "dead" || b == "gone") return b;
+            if (b.StartsWith("dead") || b == "gone" || b.StartsWith("VANISHED")) return b;
             string[] pa = a.Split('|'), pb = b.Split('|');
             var ha = pa[0].Split(',').Where(x => x.Trim() != "").ToList(); var hb = pb[0].Split(',').Where(x => x.Trim() != "").ToList();
             var added = hb.Except(ha).Distinct().ToList();
