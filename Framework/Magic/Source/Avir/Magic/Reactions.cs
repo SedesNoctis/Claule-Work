@@ -214,6 +214,15 @@ namespace Avir.Magic
             GasUtility.AddGas(c, map, GasType.BlindSmoke, 1f);
         }
 
+        /// <summary>The steam of a peaceful work (a geyser raised, obsidian quenched): seen, not scalding - the caster stands
+        /// right in it, and the battle rule "friend or foe" burnt his lungs and the passers-by (the author, 29 Nov, Fix282).</summary>
+        public static void Puff(IntVec3 c, Map map, int amount)
+        {
+            if (map == null || !c.InBounds(map)) return;
+            for (int i = 0; i < 3 + amount * 3; i++)
+                FleckMaker.ThrowSmoke(c.ToVector3Shifted() + new UnityEngine.Vector3(Rand.Range(-0.8f, 0.8f), 0f, Rand.Range(-0.8f, 0.8f)), map, Rand.Range(1.2f, 2.2f));
+        }
+
         protected override void AffectPawn(Pawn p)
         {
             if (p.RaceProps.IsMechanoid) return;

@@ -160,7 +160,7 @@ namespace Avir.Magic
                 {
                     Map m = p.Map; IntVec3 at = t.Cell;
                     if (!GenAdj.OccupiedRect(at, Rot4.North, ThingDefOf.SteamGeyser.size).All(x => x.InBounds(m) && ArcaneWorks.Clear(m, x) && x.Standable(m))) return false;
-                    GenSpawn.Spawn(ThingDefOf.SteamGeyser, at, m); Unmark(m, at, "Avir_2RaiseGeyser"); Gas_ScaldingSteam.Release(at, m, 3); return true;
+                    GenSpawn.Spawn(ThingDefOf.SteamGeyser, at, m); Unmark(m, at, "Avir_2RaiseGeyser"); Gas_ScaldingSteam.Puff(at, m, 3); return true;
                 } },
             ["Avir_2SealGeyser"] = new Work2 { y = SecondKind.Geyser, cost = 20f, xp = 20f, ticks = 600, desName = "Avir_2SealGeyser",
                 effect = (p, t, c) =>
@@ -213,7 +213,7 @@ namespace Avir.Magic
                 cellOk = (p, x) => StoneGround(p.Map, x) || NearLava(p.Map, x),
                 effect = (p, t, c) => { Spawn(Def("Avir_ChunkBasalt"), 1, t.Cell, p.Map); Spawn(Def("Avir_ChunkBasalt"), 1, t.Cell, p.Map); Unmark(p.Map, t.Cell, "Avir_2Basalt"); Fx(p.Map, t.Cell, MagicFx.EarthDust, 1.6f); return true; } },
             ["Avir_2Obsidian"] = new Work2 { y = SecondKind.Obsidian, cost = 10f, ticks = 360, desName = "Avir_2Obsidian",
-                effect = (p, t, c) => { ThingDef ody = Def("Obsidian"); if (ody != null) Spawn(ody, 10 + (WorkSpells.Now.amplify > 0 ? 5 : 0), t.Cell, p.Map); else Spawn(Def("Avir_ObsidianChunk"), 1 + (WorkSpells.Now.amplify > 0 ? 1 : 0), t.Cell, p.Map); Unmark(p.Map, t.Cell, "Avir_2Obsidian"); Gas_ScaldingSteam.Release(t.Cell, p.Map, 1); return true; } },
+                effect = (p, t, c) => { ThingDef ody = Def("Obsidian"); if (ody != null) Spawn(ody, 10 + (WorkSpells.Now.amplify > 0 ? 5 : 0), t.Cell, p.Map); else Spawn(Def("Avir_ObsidianChunk"), 1 + (WorkSpells.Now.amplify > 0 ? 1 : 0), t.Cell, p.Map); Unmark(p.Map, t.Cell, "Avir_2Obsidian"); Gas_ScaldingSteam.Puff(t.Cell, p.Map, 1); return true; } },
             ["Avir_2Ash"] = new Work2 { y = SecondKind.Ash, cost = 6f, desName = "Avir_2Ash",
                 effect = (p, t, c) =>
                 {
