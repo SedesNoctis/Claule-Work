@@ -102,7 +102,10 @@ namespace Avir.Magic
                 // "adept of" second orders (silt is earth's, quagmire water's) go by the element known best - with all equal
                 // they all fell to fire (the author, 29 Nov: Emerald statue and Silt pit could not be done even by hand)
                 RuneKind lead = new[] { RuneKind.Earth, RuneKind.Water, RuneKind.Fire }[Testers.Count % 3];
-                foreach (RuneKind k in All) core.xp[k] = MageClass.StageAt[MageClass.StageAt.Length - 1] + (k == lead ? 5000f : 0f);
+                // a stage, not a few points, must stand above: Life's deep type weighs stages, and above Grandmaster there are
+                // none - so the lead element, Life and Light at Grandmaster, the other small three at Master
+                int top = MageClass.StageAt.Length - 1;
+                foreach (RuneKind k in All) core.xp[k] = MageClass.StageAt[k == lead || k == RuneKind.Life || k == RuneKind.Light ? top : top - 1];
                 p.Name = new NameTriple("Test", "Archmage " + (Testers.Count + 1) + " (" + lead + ")", "Archmage " + lead);
                 MageClass.Grow(core);
                 core.arcana = core.Capacity;
