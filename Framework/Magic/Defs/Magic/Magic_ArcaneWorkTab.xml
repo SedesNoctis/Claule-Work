@@ -17,6 +17,18 @@
     <sortable>true</sortable>
   </PawnColumnDef>
   <PawnColumnDef>
+    <defName>Avir_ArcaneCol_Hunt</defName>
+    <label>hunt</label>
+    <workerClass>Avir.Magic.PawnColumnWorker_ArcaneGroup</workerClass>
+    <sortable>true</sortable>
+  </PawnColumnDef>
+  <PawnColumnDef>
+    <defName>Avir_ArcaneCol_Fish</defName>
+    <label>fish</label>
+    <workerClass>Avir.Magic.PawnColumnWorker_ArcaneGroup</workerClass>
+    <sortable>true</sortable>
+  </PawnColumnDef>
+  <PawnColumnDef>
     <defName>Avir_ArcaneCol_Tend</defName>
     <label>tend</label>
     <workerClass>Avir.Magic.PawnColumnWorker_ArcaneGroup</workerClass>
@@ -125,6 +137,8 @@
       <li>Avir_ArcaneCol_Fire</li>
       <li>Avir_ArcaneCol_Tend</li>
       <li>Avir_ArcaneCol_Cook</li>
+      <li>Avir_ArcaneCol_Hunt</li>
+      <li>Avir_ArcaneCol_Fish</li>
       <li>Avir_ArcaneCol_Build</li>
       <li>Avir_ArcaneCol_Smooth</li>
       <li>Avir_ArcaneCol_Grow</li>
@@ -153,7 +167,7 @@
     <defName>Avir_ArcaneMeditate</defName>
     <giverClass>Avir.Magic.JoyGiver_ArcaneMeditate</giverClass>
     <jobDef>Meditate</jobDef>
-    <joyKind>Avir_ArcaneMeditation</joyKind>
+    <joyKind>Meditative</joyKind>
     <baseChance>8.0</baseChance>
     <desireSit>false</desireSit>
   </JoyGiverDef>

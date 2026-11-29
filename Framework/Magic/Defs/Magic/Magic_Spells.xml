@@ -1159,13 +1159,6 @@
         <disappearsAfterTicks>150~150</disappearsAfterTicks>
         <showRemainingTime>true</showRemainingTime>
       </li>
-      <li Class="Avir.Magic.HediffCompProperties_SpellMotes">
-        <kind>dust</kind>
-        <color>(0.4, 0.6, 0.3, 0.5)</color>
-        <interval>50</interval>
-        <scale>0.7</scale>
-        <height>0</height>
-      </li>
     </comps>
     <stages>
       <li>

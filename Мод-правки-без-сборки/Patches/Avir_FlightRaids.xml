@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- Fix272: raids of the Avir factions may come down out of the sky (the worker allows it to Avir factions only) -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/RaidStrategyDef[defName="ImmediateAttack" or defName="ImmediateAttackSmart"]/arriveModes</xpath>
+    <value>
+      <li>Avir_FlyIn</li>
+      <li>Avir_FlyInCenter</li>
+    </value>
+  </Operation>
+</Patch>

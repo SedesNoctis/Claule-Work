@@ -602,6 +602,7 @@
       <drawSize>0.9</drawSize>
     </graphicData>
     <stackLimit>75</stackLimit>
+    <tickerType>Normal</tickerType>
     <statBases>
       <MaxHitPoints>40</MaxHitPoints>
       <Mass>0.05</Mass>

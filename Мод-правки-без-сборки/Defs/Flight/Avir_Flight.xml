@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- THE AVIR'S FLIGHT IN (Fix272): they come down on their own wings - no pod, nothing left behind, no roof broken,
+       nothing struck where they land. -->
+  <ThingDef ParentName="SkyfallerBase">
+    <defName>Avir_FlightIncoming</defName>
+    <label>Avir coming down</label>
+    <thingClass>Avir.AvirFlightIncoming</thingClass>
+    <graphicData>
+      <!-- the Avir's own wings (the wing gene's texture), seen from above as they come down -->
+      <texPath>Avir/Wings/Classic/Avir_Wings</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <shaderType>CutoutFlying</shaderType>
+      <drawSize>(2.6,2.6)</drawSize>
+    </graphicData>
+    <skyfaller>
+      <movementType>Decelerate</movementType>
+      <shadow>Things/Skyfaller/SkyfallerShadowDropPod</shadow>
+      <shadowSize>(1.6, 1.6)</shadowSize>
+      <motesPerCell>0</motesPerCell>
+      <ticksToImpactRange>70~110</ticksToImpactRange>
+    </skyfaller>
+  </ThingDef>
+
+  <!-- a flight of Avir on the world map: not a drop pod -->
+  <WorldObjectDef>
+    <defName>Avir_Flight</defName>
+    <label>flight of Avir</label>
+    <description>Avir on the wing, high over the land.</description>
+    <worldObjectClass>RimWorld.Planet.TravellingTransporters</worldObjectClass>
+    <texture>Avir/AbilityIcons/Avir_SoarIcon</texture>
+    <useDynamicDrawer>true</useDynamicDrawer>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>Avir/AbilityIcons/Avir_SoarIcon</expandingIconTexture>
+    <expandingIconPriority>60</expandingIconPriority>
+    <expandMore>true</expandMore>
+  </WorldObjectDef>
+
+  <!-- raids of the Avir factions out of the sky: at the edge, or into the colony -->
+  <PawnsArrivalModeDef>
+    <defName>Avir_FlyIn</defName>
+    <workerClass>Avir.PawnsArrivalModeWorker_AvirFlyIn</workerClass>
+    <selectionWeightCurve>
+      <points>
+        <li>(100, 0.6)</li>
+        <li>(1000, 1.2)</li>
+      </points>
+    </selectionWeightCurve>
+    <textEnemy>A flight of {0} from {1} has come down out of the sky nearby.</textEnemy>
+    <textFriendly>A flight of friendly {0} from {1} has come down nearby.</textFriendly>
+    <textWillArrive>{0_pawnsPluralDef} will come down out of the sky.</textWillArrive>
+  </PawnsArrivalModeDef>
+
+  <PawnsArrivalModeDef>
+    <defName>Avir_FlyInCenter</defName>
+    <workerClass>Avir.PawnsArrivalModeWorker_AvirFlyInCenter</workerClass>
+    <selectionWeightCurve>
+      <points>
+        <li>(300, 0)</li>
+        <li>(1500, 0.8)</li>
+      </points>
+    </selectionWeightCurve>
+    <textEnemy>A flight of {0} from {1} has come down out of the sky right among you!</textEnemy>
+    <textFriendly>A flight of friendly {0} from {1} has come down among you.</textFriendly>
+    <textWillArrive>{0_pawnsPluralDef} will come down out of the sky into the colony.</textWillArrive>
+  </PawnsArrivalModeDef>
+
+</Defs>
