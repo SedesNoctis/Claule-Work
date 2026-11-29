@@ -47,6 +47,7 @@ namespace Avir.Magic
         public static void Start(Map m, IntVec3 at)
         {
             if (!AvirMagic.On) { Messages.Message("Magic is off.", MessageTypeDefOf.RejectInput, false); return; }
+            if (running) { Messages.Message("The arcane works test is already running.", MessageTypeDefOf.RejectInput, false); return; }
             map = m;
             Entries.Clear(); Testers.Clear();
             for (int i = 0; i < 3; i++) { Pawn p = MakeArchmage(map, at); if (p != null) Testers.Add(p); }
@@ -94,8 +95,16 @@ namespace Avir.Magic
                 core.arcana = core.Capacity;
                 core.workFrom.Clear();
                 p.workSettings?.EnableAndInitialize();
+                // the arcane works ride on the ordinary ones (Mine, Construct, Grow...): on, but "by magic only", so the
+                // archmages do not haul or build by hand; work types with no arcane side stay off
                 foreach (WorkTypeDef w in DefDatabase<WorkTypeDef>.AllDefsListForReading)
-                    if (!p.WorkTypeIsDisabled(w)) p.workSettings.SetPriority(w, w.defName == "Avir_MagicWork" ? 1 : 0);
+                {
+                    if (p.WorkTypeIsDisabled(w)) continue;
+                    bool magic = w.defName == "Avir_MagicWork" || ArcaneWork.OfVanilla(w) != null;
+                    p.workSettings.SetPriority(w, magic ? 1 : 0);
+                    if (magic && ArcaneWork.OfVanilla(w) != null) ArcaneWork.SetMagicOnly(core, w, true);
+                }
+                foreach (ArcaneWork.Group g in ArcaneWork.Groups) ArcaneWork.SetPrio(core, g, 1);
                 p.Notify_DisabledWorkTypesChanged();
                 return p;
             }
@@ -193,16 +202,28 @@ namespace Avir.Magic
             foreach (WorkGiverDef g in DefDatabase<WorkGiverDef>.AllDefsListForReading.Where(x => x.workType != null && x.workType.defName == "Avir_MagicWork"))
             {
                 if (!(g.Worker is WorkGiver_Scanner s)) continue;
+                // only the givers of this order's own designation (or any, when the order's designation is unknown); each asked
+                // twice - by itself (as a caster looks for work) and forced (as when the player orders it by hand)
+                if (e.def != null && g.defName != e.def.defName && !(g.Worker is WorkGiver_Scanner sc && Uses(sc, e.def))) continue;
                 try
                 {
-                    if (s.HasJobOnCell(p, e.cell, true)) takers.Add(g.defName);
-                    else foreach (Thing t in e.cell.GetThingList(map)) if (s.HasJobOnThing(p, t, true)) { takers.Add(g.defName + " (on " + t.def.defName + ")"); break; }
+                    bool self = s.HasJobOnCell(p, e.cell, false), forced = s.HasJobOnCell(p, e.cell, true);
+                    if (!self && !forced)
+                        foreach (Thing t in e.cell.GetThingList(map)) { self |= s.HasJobOnThing(p, t, false); forced |= s.HasJobOnThing(p, t, true); }
+                    if (self || forced) takers.Add(g.defName + (self ? " (takes it itself)" : " (ONLY when ordered by hand)"));
+                    if (s.ShouldSkip(p, false)) takers.Add(g.defName + ": ShouldSkip=true (it never looks)");
+                    if (s.PotentialWorkCellsGlobal(p) is IEnumerable<IntVec3> cells && !cells.Contains(e.cell)) takers.Add(g.defName + ": the cell is NOT in its list of work cells");
                 }
                 catch (Exception ex) { errs.Add(g.defName + ": " + ex.GetType().Name); }
             }
-            why.Add(takers.Count == 0 ? "no work giver takes this cell" : "work givers that would take it: " + string.Join(", ", takers));
+            why.Add(takers.Count == 0 ? "its own work giver does not take this cell (or there is none of its name)" : string.Join("; ", takers));
             if (errs.Count > 0) why.Add("ERRORS in: " + string.Join("; ", errs));
             return string.Join("; ", why);
+        }
+
+        private static bool Uses(WorkGiver_Scanner s, DesignationDef d)
+        {
+            try { return s.def.defName.EndsWith(d.defName.Replace("Avir_", "")); } catch { return false; }
         }
 
         private static void Write(string state)
@@ -229,7 +250,7 @@ namespace Avir.Magic
     {
         private int autoAt = -1;
         public GameComponent_WorksTest(Game game) { }
-        public override void StartedNewGame() { try { if (File.Exists(WorksTest.FlagPath)) { File.Delete(WorksTest.FlagPath); autoAt = 600; } } catch { } }
+        public override void StartedNewGame() { try { if (autoAt < 0 && !WorksTest.running && File.Exists(WorksTest.FlagPath)) { File.Delete(WorksTest.FlagPath); autoAt = 600; } } catch { } }
         public override void GameComponentTick()
         {
             if (autoAt > 0 && --autoAt == 0)

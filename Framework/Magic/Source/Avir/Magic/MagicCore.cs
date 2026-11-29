@@ -780,7 +780,7 @@ namespace Avir.Magic
             if (__result.genes?.Xenotype?.defName?.StartsWith("Avir") == true) return;
             if (!Rand.Chance(Chance)) return;
             Mages.Gift(__result, Mages.Born, 1, Rand.Range(0.35f, 0.65f));
-            if (__result.Faction != Faction.OfPlayer) MagePath.Stranger(__result);
+            if (__result.Faction != Faction.OfPlayerSilentFail) MagePath.Stranger(__result);
         }
     }
 
