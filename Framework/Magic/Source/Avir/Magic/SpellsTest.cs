@@ -187,7 +187,7 @@ namespace Avir.Magic
                 spentBefore = c != null && c.arcana < arcanaBefore - 0.01f ? 1 : 0;
             }
             catch (Exception e) { string r = "THREW when cast: " + e.GetType().Name + ": " + e.Message; if (phase == 1) t.result = r; else t.slip = r; }
-            phaseUntil = Find.TickManager.TicksGame + (t.atCell ? 600 : 300);
+            phaseUntil = Find.TickManager.TicksGame + (t.atCell ? 600 : t.life != 0 ? 900 : 300);   // Life puts what it took into the store only when the whole spell is over
             if (t.atCell && foe != null && foe.Spawned) foe.Position = place + new IntVec3(1, 0, 1);   // the foe dragged into the trap
             Write("running");
         }
