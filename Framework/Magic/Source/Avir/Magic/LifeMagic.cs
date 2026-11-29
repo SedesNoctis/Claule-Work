@@ -364,7 +364,7 @@ namespace Avir.Magic
         private static void WrapNow(Pawn caster, SpellCircle g, IntVec3 at, float radius, float power, Map map)
         {
             Hediff_ArcaneCore core = Mages.Core(caster);
-            if (core == null) return;
+            if (core == null || map == null || !at.InBounds(map)) return;   // the ball arrived after its map or target was gone (a test wiped the place; a foe left)
             // whom the small circle reached, by its own outer edge - no friend or foe chosen for it (the author's rule)
             var friends = Reached(caster, wrapOf ?? g, Area(at, radius, map)).ToList();
             float heal = 6f * power;
