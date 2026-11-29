@@ -113,7 +113,10 @@ namespace Avir.Magic
         private static bool Home(Pawn p, IntVec3 c) => p.Map.areaManager.Home[c];
         private static void Unmark(Map m, IntVec3 c, string d) { if (D(d) != null) m.designationManager.TryRemoveDesignation(c, D(d)); }
         /// <summary>Hotfix250: is there anything on the cell that smelting can turn into metal.</summary>
-        public static bool HasSmeltable(Map m, IntVec3 c) => c.GetThingList(m).Any(x => x.def.category == ThingCategory.Item && x.def.smeltable);
+        // what lava may smelt: a made thing that gives something back (weapons, apparel, slag) - never a raw material,
+        // whose smelting gives nothing and only burnt it away (the author, 29 Nov: steel bars were annihilated)
+        public static bool Smeltable(Thing x) => x.def.category == ThingCategory.Item && x.def.smeltable && !x.def.IsStuff && x.SmeltProducts(1f).Any();
+        public static bool HasSmeltable(Map m, IntVec3 c) => c.GetThingList(m).Any(Smeltable);
         private static void Spawn(ThingDef def, int count, IntVec3 at, Map map) { if (def == null) return; Thing t = ThingMaker.MakeThing(def); t.stackCount = Mathf.Min(count, def.stackLimit); GenPlace.TryPlaceThing(t, at, map, ThingPlaceMode.Near); }
         private static void Fx(Map m, IntVec3 c, Color col, float s = 1.2f) => FleckMaker.ThrowDustPuffThick(c.ToVector3Shifted(), m, s, col);
 
@@ -190,7 +193,7 @@ namespace Avir.Magic
                 effect = (p, t, c) =>
                 {
                     Map m = p.Map; int n = 0;
-                    foreach (Thing x in t.Cell.GetThingList(m).Where(x => x.def.category == ThingCategory.Item && x.def.smeltable).ToList())
+                    foreach (Thing x in t.Cell.GetThingList(m).Where(Smeltable).ToList())
                     { foreach (Thing pr in x.SmeltProducts(1f)) GenPlace.TryPlaceThing(pr, t.Cell, m, ThingPlaceMode.Near); x.Destroy(); n++; }
                     if (!HasSmeltable(m, t.Cell)) Unmark(m, t.Cell, "Avir_2SmeltItems");   // Hotfix250: nothing left to smelt here - the mark goes
                     FleckMaker.ThrowFireGlow(t.CenterVector3, m, 1.2f);
