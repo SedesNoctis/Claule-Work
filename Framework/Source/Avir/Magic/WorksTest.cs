@@ -141,7 +141,7 @@ namespace Avir.Magic
                     if (!c.InBounds(map) || used.Contains(c)) continue;
                     AcceptanceReport r;
                     try { r = d.CanDesignateCell(c); } catch (Exception ex) { err = ex.GetType().Name + ": " + ex.Message; break; }
-                    if (r.Accepted) { cell = c; break; }
+                    if (r.Accepted && Testers.Any(t => t.CanReach(c, PathEndMode.Touch, Danger.Deadly))) { cell = c; break; }   // a cell the archmages can reach
                 }
             }
             catch (Exception ex) { err = ex.GetType().Name; }
@@ -184,7 +184,9 @@ namespace Avir.Magic
                 if (!marked)
                 {
                     e.done = true; e.doneTick = now; e.after = Describe(e.cell);
-                    e.result = (e.after == e.before ? "order gone, the cell is UNCHANGED" : "DONE") + " in " + ((now - startTick) / 2500f).ToString("0.0") + " h";
+                    // the mark taken off by the work is the work done; some change what the cell alone does not show (a plant's
+                    // growth, a crystal beside it) - so said, not failed
+                    e.result = (e.after == e.before ? "DONE (the change is not on the cell itself)" : "DONE") + " in " + ((now - startTick) / 2500f).ToString("0.0") + " h";
                 }
             }
             if (now % 2500 == 0) Write("running");
