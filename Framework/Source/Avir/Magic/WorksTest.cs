@@ -79,7 +79,7 @@ namespace Avir.Magic
                 }
         }
 
-        private static Pawn MakeArchmage(Map m, IntVec3 at)
+        public static Pawn MakeArchmage(Map m, IntVec3 at)
         {
             try
             {
