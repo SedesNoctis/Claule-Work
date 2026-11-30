@@ -15,6 +15,16 @@ public class Building_SpireCradle : Building_GravEngine
 
 	public override Graphic Graphic => base.DefaultGraphic;
 
+	/// <summary>The spire's own look (the author, 30 Nov: "what is this ball over the cradle?"): the cradle and what its
+	/// parts draw (the barrier) - without the grav engine's floating orb, which Odyssey draws over every grav engine and
+	/// the cradle, being one, inherited. The same as Thing.DrawAt + ThingWithComps' comps, skipping the engine's orb.</summary>
+	protected override void DrawAt(Vector3 drawLoc, bool flip = false)
+	{
+		if (def.drawerType == DrawerType.RealtimeOnly || !Spawned) Graphic.Draw(drawLoc, flip ? Rotation.Opposite : Rotation, this);
+		SilhouetteUtility.DrawGraphicSilhouette(this, drawLoc);
+		Comps_PostDraw();
+	}
+
 	protected override void Tick()
 	{
 		base.Tick();
