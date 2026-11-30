@@ -245,9 +245,9 @@ namespace Avir.Linarian
                 byte d = c.GasDensity(map, GasType.BlindSmoke);
                 if (d <= 8 || !Ours(c)) continue;
                 int k = Mathf.Clamp(d * 10 / 256, 0, 9);
-                Material m = mats[k] ?? (mats[k] = MaterialPool.MatFrom("Things/Gas/GasCloudThickA", ShaderDatabase.Transparent, new Color(0.03f, 0.02f, 0.06f, 0.18f + 0.07f * k)));
+                Material m = mats[k] ?? (mats[k] = MaterialPool.MatFrom("Things/Gas/GasCloudThickA", ShaderDatabase.Transparent, new Color(0.02f, 0.015f, 0.04f, 0.45f + 0.055f * k)));
                 float turn = (c.x * 37 + c.z * 101) % 360 + t;
-                Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(c.ToVector3Shifted().WithY(y), Quaternion.AngleAxis(turn, Vector3.up), new Vector3(1.7f, 1f, 1.7f)), m, 0);
+                Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(c.ToVector3Shifted().WithY(y), Quaternion.AngleAxis(turn, Vector3.up), new Vector3(2.2f, 1f, 2.2f)), m, 0);   // darker and wider (the author, 30 Nov: "the black fog did not look black") - it must swallow the game's own white smoke under it
             }
         }
     }
