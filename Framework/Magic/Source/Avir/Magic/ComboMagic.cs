@@ -757,7 +757,7 @@ namespace Avir.Magic
             foreach (IntVec3 c in cells)
             {
                 if (!c.InBounds(map) || !Rand.Chance(share)) continue;
-                GasUtility.AddGas(c, map, GasType.BlindSmoke, 1.2f);
+                GasUtility.AddGas(c, map, GasType.BlindSmoke, 60);
                 if (scalding && !SecondOrder.Background) Gas_ScaldingSteam.Release(c, map, 1);   // under a meeting of the second order the pair's steam is only a veil
             }
         }
@@ -890,7 +890,7 @@ namespace Avir.Magic
                 }
                 if (f.kind == ComboKind.Steam && now % 180 == 0) ComboMagic.Smoke(map, cells, 0.4f);
                 if (f.kind == ComboKind.Dust) ComboMagic.Reveal(cells, map);
-                if (f.kind == ComboKind.Steam && f.follow && now % 120 == 0 && f.caster != null && f.caster.Spawned) GasUtility.AddGas(f.caster.Position, map, GasType.BlindSmoke, 1.5f);
+                if (f.kind == ComboKind.Steam && f.follow && now % 120 == 0 && f.caster != null && f.caster.Spawned) GasUtility.AddGas(f.caster.Position, map, GasType.BlindSmoke, 40);
                 if (f.kind == ComboKind.Storm && now % 120 == 0 && f.caster != null)
                 {
                     // the storm strikes again: a bolt on one foe in it, leaping on
@@ -1200,7 +1200,7 @@ namespace Avir.Magic
         {
             Pawn p = parent.pawn;
             if (!p.Spawned || !p.IsHashIntervalTick(240)) return;
-            if (parent.def == ComboDefOf.Avir_SteamWard && p.mindState?.enemyTarget != null) GasUtility.AddGas(p.Position, p.Map, GasType.BlindSmoke, 1.2f);
+            if (parent.def == ComboDefOf.Avir_SteamWard && p.mindState?.enemyTarget != null) GasUtility.AddGas(p.Position, p.Map, GasType.BlindSmoke, 40);
 
         }
     }

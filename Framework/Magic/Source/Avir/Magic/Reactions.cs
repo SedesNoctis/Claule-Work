@@ -211,7 +211,7 @@ namespace Avir.Magic
             if (ComboDefOf.Avir_GasSteam == null || !c.InBounds(map) || c.Filled(map)) return;
             if (!SecondOrder.PairLeaves(ComboKind.Steam)) return;   // Fix251: the pair's steam under a meeting of three is a veil only
             if (GenSpawn.Spawn(ComboDefOf.Avir_GasSteam, c, map) is Gas_ScaldingSteam g) g.spreadBudget = budget;
-            GasUtility.AddGas(c, map, GasType.BlindSmoke, 1f);
+            GasUtility.AddGas(c, map, GasType.BlindSmoke, 50);   // a thin veil at the cloud, not a field-wide diamond (the author, 30 Nov: was a full cell each puff)
         }
 
         /// <summary>The steam of a peaceful work (a geyser raised, obsidian quenched): seen, not scalding - the caster stands
