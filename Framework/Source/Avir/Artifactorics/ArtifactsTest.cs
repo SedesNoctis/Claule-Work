@@ -367,6 +367,7 @@ namespace Avir.Artifactorics
             ThingDef carrier = weapon ? (d.onlyWeapons.NullOrEmpty() ? weaponDef : d.onlyWeapons[0]) : garmentDef;
             if (carrier == null) return "NOT CHECKED: no carrier for it";
             string r = "stone " + metal.defName + " in " + carrier.defName + Inlay(carrier, st, !weapon);
+            ArtifactWearCache.Invalidate(smith);   // the weapon just put in hand: the cache of worn artifacts must see it
             ArtifactAbilities.Sync(smith);
             if (d.ability == null) return r + "; passive stone (no ability)";
             Ability ab = smith.abilities?.GetAbility(d.ability);
