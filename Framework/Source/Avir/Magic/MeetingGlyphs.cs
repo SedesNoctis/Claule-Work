@@ -27,6 +27,11 @@ namespace Avir.Magic
         public static string NameOf(SpellCircle root, SpellCircle c)
         {
             if (root == null || c == null) return null;
+            // the meetings of Light (the author, 30 Nov: "Life changes its rune with its meetings - teach the great circles the
+            // same"): Light and Life one in the other - the Grove of lights; a great circle of Light that took a small circle
+            // into itself - Crystal, Mirror, Zenith, Glint; that small circle shows the meeting too
+            string light = LightName(root, c);
+            if (light != null) return light;
             if (c.Great && LifeMagic.Is(c.element))
             {
                 RuneKind deep = LifeMagic.PairOf(root, c), wide = LifeMagic.AspectOf(root, c);
@@ -45,6 +50,28 @@ namespace Avir.Magic
         }
 
         public static Texture2D For(SpellCircle root, SpellCircle c, bool asInk) => Get(NameOf(root, c), asInk);
+
+        private static string LightName(SpellCircle root, SpellCircle c)
+        {
+            if (c.Great && c.element != null && !WeaveSpell.SealedGreat(c) && (LightMagic.Is(c.element) || LifeMagic.Is(c.element)))
+            {
+                bool light = LightMagic.Is(c.element);
+                if (c.inner.Any(k => k.Great && k.element != null && !WeaveSpell.SealedGreat(k) && (light ? LifeMagic.Is(k.element) : LightMagic.Is(k.element)))) return "Grove";
+                SpellCircle parent = root.ParentOf(c);
+                if (parent != null && parent.Great && parent.element != null && !WeaveSpell.SealedGreat(parent) && (light ? LifeMagic.Is(parent.element) : LightMagic.Is(parent.element))) return "Grove";
+            }
+            SpellCircle box = c.Great ? (LightMagic.Is(c.element) ? c : null) : LightMagic.BoxOf(root, c);
+            SpellCircle form = LightMagic.FormCircle(box);
+            if (form == null || (!c.Great && form != c)) return null;
+            switch (form.element.kind)
+            {
+                case RuneKind.Earth: return "Crystal";
+                case RuneKind.Water: return "Mirror";
+                case RuneKind.Fire: return "Zenith";
+                case RuneKind.Air: return "Glint";
+            }
+            return null;
+        }
 
         /// <summary>Every meeting rune there is (the author's sheets), by name - for the sign editor (Fix192).</summary>
         public static List<string> All
