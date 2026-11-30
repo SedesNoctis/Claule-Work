@@ -1,4 +1,4 @@
-Artifacts test - running - build AVIR-2026-11-29-FIX290
+Artifacts test - finished - build AVIR-2026-11-29-FIX290
 garment for the stones: Apparel_ShieldBelt, weapon: VR_Construct_SteamSword_Heavy
 
 AMULET ArtifactMetal_Silver + ArtifactMetal_Steel => made: Iron Avir amulet (<color=#73ABFF>excellent</color>) on silver; worn OK; his amulet OK, works for him True, points 0; hediffs +Avir_TelekineticInventory
@@ -111,23 +111,23 @@ BUILDING Avir_BlastTotem => sockets 1, filled 1, power 1.38; charge 100.0%->98.5
 BUILDING Avir_ScareTotem => sockets 1, filled 1, power 1.38; charge 100.0%->100.0%; working 1; foe: +Avir_SongMirage, moved
 BUILDING Avir_FrostStone => sockets 3, filled 3, power 1.38; charge 100.0%->100.0% 100.0%->100.0% 100.0%->100.0%; working 3; foe: +Avir_SongMirage +Avir_TimeDrift, moved
 BUILDING Avir_HearthStone => sockets 3, filled 3, power 1.38; charge 100.0%->99.8% 100.0%->99.8% 100.0%->99.8%; working 3; foe: +Avir_SongMirage, moved
-BUILDING Avir_GrowthTotem => -
-BUILDING Avir_CalmBell => -
-BUILDING Avir_TkCrane => -
-BUILDING Avir_DragWarden => -
-BUILDING Avir_MendingStone => -
-BUILDING Avir_HealingStone => -
-BUILDING Avir_WorkPylon => -
-BUILDING Avir_Observer => -
-BUILDING Avir_TempAttuner => -
-BUILDING Avir_Constellation_Small => -
-BUILDING Avir_Constellation_Medium => -
-BUILDING Avir_Constellation_Large => -
-BUILDING Avir_ArtificerRoundTable => -
-BUILDING Avir_ShadowsongReservoir => -
-BUILDING Avir_PsychicPylon => -
-BUILDING Avir_MoodResonator => -
-BUILDING Avir_SpireCradle => -
+BUILDING Avir_GrowthTotem => sockets 1, filled 1, power 1.38; charge 100.0%->99.7%; working 1; foe: GONE; artificer: +Avir_EssenceLifetimeTracker; new things: Corpse_Human
+BUILDING Avir_CalmBell => sockets 1, filled 1, power 1.38; charge 100.0%->99.8%; working 1; foe: +Avir_SongMirage, moved; artificer: changed; new things: Leather_AvirFeatheredFur
+BUILDING Avir_TkCrane => sockets 3, filled 3, power 1.38; charge 100.0%->100.0% 100.0%->100.0% 100.0%->100.0%; working 3; foe: moved; new pawns: RG_Thrinaxodon
+BUILDING Avir_DragWarden => sockets 3, filled 3, power 1.38; charge 100.0%->99.5% 100.0%->99.5% 100.0%->99.5%; working 3; foe: +Avir_SongMirage +Avir_TimeDrift, moved
+BUILDING Avir_MendingStone => sockets 1, filled 1, power 1.38; charge 100.0%->100.0%; working 1; foe: moved
+BUILDING Avir_HealingStone => sockets 1, filled 1, power 1.38; charge 100.0%->100.0%; working 1; foe: moved
+BUILDING Avir_WorkPylon => sockets 3, filled 3, power 1.38; charge 100.0%->100.0% 100.0%->100.0% 100.0%->100.0%; working 3; foe: GONE; artificer: +Avir_EssenceLifetimeTracker; new things: Corpse_Human
+BUILDING Avir_Observer => sockets 2, filled 2, power 1.38; charge 100.0%->100.0% 100.0%->100.0%; working 2; foe: +Avir_SongMirage +Avir_TimeDrift, moved; new things: Avir_PlantDuskReed; new pawns: Fox_Red
+BUILDING Avir_TempAttuner => sockets 3, filled 3, power 1.38; charge 100.0%->99.8% 100.0%->99.8% 100.0%->99.8%; working 3; foe: moved
+BUILDING Avir_Constellation_Small => sockets 3, filled 3, power 1.38; charge 100.0%->100.0% 100.0%->100.0% 100.0%->100.0%; working 3; foe: +Avir_SongMirage, moved; new things: Leather_AvirFeatheredFur
+BUILDING Avir_Constellation_Medium => sockets 4, filled 4, power 1.38; charge 100.0%->100.0% 100.0%->100.0% 100.0%->100.0% 100.0%->100.0%; working 4; foe: moved
+BUILDING Avir_Constellation_Large => sockets 7, filled 7, power 1.38; charge 100.0%->100.0% 100.0%->100.0% 100.0%->100.0% 100.0%->100.0% 100.0%->100.0% 100.0%->100.0% 100.0%->100.0%; working 7; foe: moved
+BUILDING Avir_ArtificerRoundTable => sockets 3, filled 3, power 1.38; charge 100.0%->100.0% 100.0%->100.0% 100.0%->100.0%; working 3; foe: moved
+BUILDING Avir_ShadowsongReservoir => sockets 2, filled 2, power 1.38; charge 100.0%->100.0% 100.0%->100.0%; working 2; foe: +Avir_SongMirage +Avir_TimeDrift, moved
+BUILDING Avir_PsychicPylon => sockets 2, filled 2, power 1.38, NEEDS POWER (none given); charge 100.0%->100.0% 100.0%->100.0%; working 2; foe: +Avir_SongMirage +Avir_TimeDrift, moved; new pawns: DankPyon_Deathstinger
+BUILDING Avir_MoodResonator => sockets 2, filled 2, power 1.38; charge 100.0%->100.0% 100.0%->100.0%; working 2; foe: +Avir_SongMirage +Avir_TimeDrift, moved
+BUILDING Avir_SpireCradle => sockets 15, filled 15, power 1.38; charge 100.0%->100.0% 100.0%->100.0% 100.0%->100.0% 100.0%->100.0% 100.0%->100.0% 100.0%->100.0% 100.0%->100.0% 100.0%->100.0% 100.0%->100.0% 100.0%->100.0% 100.0%->100.0% 100.0%->100.0% 100.0%->100.0% 100.0%->100.0% 100.0%->100.0%; working 15; foe: +Avir_SongMirage +Avir_TimeDrift, moved; artificer: +Avir_SongRest
 
 NOT CHECKED BY CODE: crafting at the artificer's table (bills, the creation and inlay dialogs, the jobs of inlay and
 extraction); how stones and amulets look; milestones that need a real fight, a path walked or a kill (blinks on
