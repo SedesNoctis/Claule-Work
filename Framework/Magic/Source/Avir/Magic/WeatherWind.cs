@@ -140,6 +140,7 @@ namespace Avir.Magic
                 for (int k = 0; k < cnt && tried < ThingBudget; k++)
                 {
                     if (!(list[(start + k) % cnt] is Gas gas) || !gas.Spawned) continue;
+                    if (gas is Gas_AvirCloud vc && vc.vapour != Vapors.Free) continue;   // held or clinging: only a magic wind moves it
                     Vector3 dir = gdir; float s = gs;
                     if (ao) { if (!Steady(gas.Position, out dir, out s)) continue; }
                     else if (gas.Position.Roofed(map)) continue;

@@ -207,6 +207,14 @@ namespace Avir.Magic
 
         private static void RunLink(Chain c)
         {
+            SpellCircle peek = c.next < c.links.Count ? c.links[c.next] : null;
+            Vapors.Begin(peek, c.target, c.caster);
+            try { RunLinkNow(c); }
+            finally { Vapors.End(); }
+        }
+
+        private static void RunLinkNow(Chain c)
+        {
             if (c.next >= c.links.Count) return;
             SpellCircle circle = c.links[c.next++];
             Pawn caster = c.caster;

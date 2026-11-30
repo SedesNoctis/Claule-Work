@@ -148,8 +148,41 @@ namespace Avir.Magic
     /// no room for a fifth. The way of it - a creep budget each child inherits one less of, cardinal spreading so a closed
     /// door holds, a once-a-second look for lungs - is taken from the Kharassian clouds (Gas_KharassianCloud).
     /// </summary>
+    /// <summary>How a spell's vapours behave (the author, 30 Nov): no rune - they spread and drift with the natural wind as
+    /// before; Hold in the circle - they stay where they are, the natural wind cannot move them (only a magic wind can);
+    /// Focus - they cling to a foe: the one the spell was aimed at, if it was a foe, else the nearest, and follow him a
+    /// little faster than a man walks. A magic wind blows any of them away - casters' way to be rid of a vapour.</summary>
+    public static class Vapors
+    {
+        public const byte Free = 0, Held = 1, Seek = 2;
+        [ThreadStatic] public static byte mode;
+        [ThreadStatic] public static Thing follow;
+        [ThreadStatic] public static Faction owner;
+
+        public static void Begin(SpellCircle circle, LocalTargetInfo target, Pawn caster)
+        {
+            mode = Free; follow = null; owner = caster?.Faction;
+            if (circle == null) return;
+            var kinds = circle.sections.SelectMany(s => s.runes).Where(r => r != null).Select(r => r.kind).ToList();
+            if (kinds.Contains(RuneKind.Focus)) { mode = Seek; follow = target.Thing is Pawn p && caster != null && p.HostileTo(caster) ? p : null; }
+            else if (kinds.Contains(RuneKind.Hold)) mode = Held;
+        }
+
+        public static void End() { mode = Free; follow = null; owner = null; }
+
+        [LudeonTK.DebugAction("Magic", "Vapours: clinging steam here (seeks the nearest foe)", actionType = LudeonTK.DebugActionType.ToolMap, allowedGameStates = LudeonTK.AllowedGameStates.PlayingOnMap)]
+        private static void DevSeek() { mode = Seek; follow = null; owner = Faction.OfPlayerSilentFail; try { Gas_ScaldingSteam.Release(Verse.UI.MouseCell(), Find.CurrentMap, 2); } finally { End(); } }
+
+        [LudeonTK.DebugAction("Magic", "Vapours: held steam here (the natural wind cannot move it)", actionType = LudeonTK.DebugActionType.ToolMap, allowedGameStates = LudeonTK.AllowedGameStates.PlayingOnMap)]
+        private static void DevHeld() { mode = Held; follow = null; owner = Faction.OfPlayerSilentFail; try { Gas_ScaldingSteam.Release(Verse.UI.MouseCell(), Find.CurrentMap, 2); } finally { End(); } }
+    }
+
     public abstract class Gas_AvirCloud : Gas
     {
+        public byte vapour;          // Vapors.Free / Held / Seek
+        public Thing follow;         // the foe it clings to
+        public Faction owner;        // whose spell made it (to know a foe)
+        private int ticksToStep;
         protected virtual int CheckIntervalTicks => 60;
         protected virtual int SpreadIntervalTicks => 120;
         protected virtual float SpreadChance => 0.5f;
@@ -163,6 +196,7 @@ namespace Avir.Magic
         {
             base.SpawnSetup(map, respawningAfterLoad);
             if (spreadBudget < 0) spreadBudget = DefaultSpreadBudget;
+            if (!respawningAfterLoad && vapour == Vapors.Free && Vapors.mode != Vapors.Free) { vapour = Vapors.mode; follow = Vapors.follow; owner = Vapors.owner; }
         }
 
         protected override void TickInterval(int delta)
@@ -170,6 +204,8 @@ namespace Avir.Magic
             base.TickInterval(delta);
             if (Destroyed || !Spawned) return;
             Spread(delta);
+            if (vapour == Vapors.Seek) Seek(delta);
+            if (Destroyed || !Spawned) return;
             if ((ticksToCheck -= delta) > 0) return;
             ticksToCheck = CheckIntervalTicks;
             OnCheck();
@@ -188,15 +224,43 @@ namespace Avir.Magic
             {
                 IntVec3 c = Position + o;
                 if (!c.InBounds(Map) || c.Filled(Map) || !c.Walkable(Map) || c.GetFirstThing(Map, def) != null) continue;
-                if (GenSpawn.Spawn(def, c, Map) is Gas_AvirCloud g) g.spreadBudget = spreadBudget - 1;
+                if (GenSpawn.Spawn(def, c, Map) is Gas_AvirCloud g) { g.spreadBudget = spreadBudget - 1; g.vapour = vapour; g.follow = follow; g.owner = owner; }
                 spreadBudget--;
                 return;
+            }
+        }
+
+        /// <summary>A clinging vapour steps toward its foe - a cell every 10 ticks, a little faster than a man walks.</summary>
+        private void Seek(int delta)
+        {
+            if ((ticksToStep -= delta) > 0) return;
+            ticksToStep = 10;
+            Map m = Map;
+            Pawn foe = follow as Pawn;
+            if (foe == null || foe.Dead || !foe.Spawned || foe.Map != m)
+            {
+                foe = GenRadial.RadialDistinctThingsAround(Position, m, 20f, true).OfType<Pawn>()
+                    .Where(p => !p.Dead && !p.Downed && owner != null && p.HostileTo(owner))
+                    .OrderBy(p => p.Position.DistanceToSquared(Position)).FirstOrDefault();
+                follow = foe;
+            }
+            if (foe == null || foe.Position == Position) return;
+            IntVec3 d = foe.Position - Position;
+            IntVec3 step = Position + new IntVec3(Math.Sign(d.x), 0, Math.Sign(d.z));
+            if (!MapComponent_MagicWind.DriftGasThing(this, m, step))
+            {
+                // round a corner: try the two straight steps
+                if (d.x != 0) MapComponent_MagicWind.DriftGasThing(this, m, Position + new IntVec3(Math.Sign(d.x), 0, 0));
+                else MapComponent_MagicWind.DriftGasThing(this, m, Position + new IntVec3(0, 0, Math.Sign(d.z)));
             }
         }
 
         public override void ExposeData()
         {
             base.ExposeData();
+            Scribe_Values.Look(ref vapour, "avirVapour", (byte)0);
+            Scribe_References.Look(ref follow, "avirVapourFollow");
+            Scribe_References.Look(ref owner, "avirVapourOwner");
             Scribe_Values.Look(ref spreadBudget, "avirCloudBudget", 0);
         }
     }
