@@ -1,0 +1,40 @@
+Arcane works test - finished - build AVIR-2026-11-29-FIX289
+game hours since start: 48.0, archmages: 3
+
+ARCHMAGE Archmage 1 (Earth): GotoWander, food 100%, barred work: None
+ARCHMAGE Archmage 2 (Water): GoSwimming, food 100%, barred work: None
+ARCHMAGE Archmage 3 (Fire): GoSwimming, food 100%, barred work: None
+
+Avir_RaiseRock | Raise rock: granite | cell (119, 0, 126) | before: Sand | after: Sand + Corpse_Human | DONE (a standing order - the mark stays; the cell changed)
+Avir_ArcaneDrill | Draw ore up | cell (0, 0, 0) | before:  | after: - | NO CELL on this map takes the order (needs ground/water/rock/item that is not here)
+Avir_2Quarry | Quarry | cell (130, 0, 120) | before: Limestone_Rough + Limestone | after: Limestone_RoughHewn + ChunkLimestone | DONE in 2.8 h
+Avir_2DigClay | Draw clay | cell (126, 0, 123) | before: Gravel | after: Gravel + DankPyon_Clay | DONE (a standing order - the mark stays; the cell changed)
+Avir_2MarshGas | Draw marsh gas | cell (143, 0, 97) | before: Sand | after: Sand + Avir_MarshGas | DONE (a standing order - the mark stays; the cell changed)
+Avir_2Basalt | Draw basalt | cell (126, 0, 121) | before: Limestone_Rough | after: Limestone_Rough + Avir_ChunkBasalt | DONE in 2.2 h
+Avir_2LavaCore | Seal a lava core | cell (0, 0, 0) | before:  | after: - | NO CELL on this map takes the order (needs ground/water/rock/item that is not here)
+Avir_2Moat | Moat | cell (118, 0, 126) | before: Sand | after: WaterShallow | DONE in 2.6 h
+Avir_2SiltWater | Ground to water | cell (119, 0, 125) | before: Sand | after: Sand | DONE (the change is not on the cell itself) in 2.7 h
+Avir_ArcaneWater | Arcane water | cell (127, 0, 122) | before: Limestone_Rough | after: WaterShallow | DONE in 1.9 h
+Avir_2SiltLand | Water to ground | cell (111, 0, 127) | before: WaterShallow + Avir_GlowWaterStill | after: Soil + Avir_GlowWaterStill, Avir_Mire | DONE in 2.7 h
+Avir_ArcaneStone | Water to stone | cell (139, 0, 132) | before: WaterMovingShallow | after: Limestone_Rough | DONE in 2.1 h
+Avir_ArcaneEnrich | Enrich soil | cell (126, 0, 129) | before: Soil | after: Avir_ArcaneSoilRich | DONE in 1.8 h
+Avir_2Ash | Ash the ground | cell (125, 0, 121) | before: Gravel | after: Gravel | DONE (the change is not on the cell itself) in 2.3 h
+Avir_ArcaneGrowth | Quicken growth | cell (135, 0, 132) | before: Riverbank + MeleeWeapon_Knife, Plant_TallGrass | after: Riverbank + MeleeWeapon_Knife, Plant_TallGrass | DONE (the change is not on the cell itself) in 1.7 h
+Avir_2LavaPool | Lava pool | cell (119, 0, 127) | before: Sand | after: LavaShallow | DONE in 2.2 h
+Avir_2LavaSet | Let the lava set | cell (0, 0, 0) | before:  | after: - | NO CELL on this map takes the order (needs ground/water/rock/item that is not here)
+Avir_GlowWaterStill | Still shining water | cell (138, 0, 135) | before: WaterMovingShallow | after: WaterMovingShallow + Avir_GlowWaterStill, Avir_LightGlowSmall | DONE in 2.8 h
+Avir_GlowFlask | Fill shining flasks | cell (0, 0, 0) | before:  | after: - | NO CELL on this map takes the order (needs ground/water/rock/item that is not here)
+Avir_ArcaneSmooth | Arcane smoothing | cell (128, 0, 125) | before: Limestone_Rough | after: Limestone_Smooth | DONE in 1.6 h
+Avir_ArcaneHotSpring | Hot spring | cell (137, 0, 137) | before: WaterMovingShallow | after: HotSpring | DONE in 2.0 h
+Avir_2RaiseGeyser | Raise a geyser | cell (120, 0, 126) | before: Sand | after: Sand + SteamGeyser | DONE in 2.1 h
+Avir_2SealGeyser | Seal a geyser | cell (131, 0, 138) | before: Sand + SteamGeyser | after: Sand | DONE in 2.2 h
+Avir_2SmeltItems | Smelt here | cell (131, 0, 126) | before: Limestone_Rough + Gun_BoltActionRifle | after: Limestone_Rough | DONE in 2.1 h
+Avir_LifeEmerald | Emerald statue | cell (129, 0, 129) | before: Soil + Plant_Bush | after: Soil + Avir_EmeraldSprig | DONE in 2.5 h
+Avir_LifeBathSteam | Bath steam | cell (0, 0, 0) | before:  | after: - | NO CELL on this map takes the order (needs ground/water/rock/item that is not here)
+Avir_LightCrystalStore | Light crystal | cell (118, 0, 125) | before: Sand | after: Sand + Avir_LightCrystalStore, Avir_LightGlowSmall | DONE in 2.7 h
+Avir_LightCrystalSun | Sun crystal | cell (118, 0, 127) | before: Sand | after: Sand + Avir_LightCrystalSun, Avir_LightGlowSmall | DONE in 2.5 h
+Avir_LifeLightGarden | Shining flower | cell (126, 0, 122) | before: Gravel | after: Gravel + Avir_PlantRimebloom, Avir_LifeLightMark | DONE in 2.5 h
+Avir_2Obsidian | Make obsidian | cell (120, 0, 125) | before: Sand | after: Sand + Obsidian | DONE in 2.4 h
+Avir_2Clear | Clear land | cell (131, 0, 128) | before: Gravel + MinifiedThing, RG_Plant_AridGrass | after: Gravel + MinifiedThing | DONE in 2.4 h
+Avir_2Charge | Kept ball lightning | cell (120, 0, 127) | before: Sand | after: Sand + SteamGeyser, Avir_KeptGlobe | DONE in 2.4 h
+Avir_2SiltDump | Silt pit | cell (117, 0, 126) | before: Sand | after: Sand | NOT TAKEN UP - Archmage 1 (Earth): its own work giver does not take this cell (or there is none of its name) || Archmage 2 (Water): its own work giver does not take this cell (or there is none of its name) || Archmage 3 (Fire): its own work giver does not take this cell (or there is none of its name)

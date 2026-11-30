@@ -22,10 +22,15 @@ namespace Avir.Magic
             || Avir.Linarian.LinarianTest.running || Avir.Artifactorics.ArtifactsTest.running;
 
         [LudeonTK.DebugAction("Magic", "All autotests in a row (spells, works, flight, Linarians, artifacts)", allowedGameStates = LudeonTK.AllowedGameStates.PlayingOnMap)]
-        public static void Begin()
+        public static void Begin() => Begin(null);
+
+        /// <summary>Only some, if the flag names them ("linarians,artifacts"); all, if it is empty or says "run".</summary>
+        public static void Begin(string only)
         {
             queue.Clear();
-            queue.AddRange(new[] { "spells", "works", "flight", "linarians", "artifacts" });
+            var all = new[] { "spells", "works", "flight", "linarians", "artifacts" };
+            var want = (only ?? "").Split(new[] { ',', ' ', (char)10, (char)13 }, StringSplitOptions.RemoveEmptyEntries).Select(x => x.Trim().ToLower()).Where(all.Contains).ToList();
+            queue.AddRange(want.Count > 0 ? want : all.ToList());
             waitUntil = Find.TickManager.TicksGame + 120;
             Log.Message("[Avir autotests] the row begins: " + string.Join(", ", queue));
         }
@@ -60,11 +65,12 @@ namespace Avir.Magic
     public class GameComponent_TestSuite : GameComponent
     {
         private int autoAt = -1;
+        private string only;
         public GameComponent_TestSuite(Game game) { }
-        public override void StartedNewGame() { try { if (File.Exists(TestSuite.FlagPath)) { File.Delete(TestSuite.FlagPath); autoAt = 600; } } catch { } }
+        public override void StartedNewGame() { try { if (File.Exists(TestSuite.FlagPath)) { only = File.ReadAllText(TestSuite.FlagPath); File.Delete(TestSuite.FlagPath); autoAt = 600; } } catch { } }
         public override void GameComponentTick()
         {
-            if (autoAt > 0 && --autoAt == 0) TestSuite.Begin();
+            if (autoAt > 0 && --autoAt == 0) TestSuite.Begin(only);
             TestSuite.Tick();
         }
     }

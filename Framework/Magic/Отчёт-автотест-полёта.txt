@@ -1,0 +1,58 @@
+Flight test - finished - build AVIR-2026-11-29-FIX289
+what / result / why
+
+Avir_FlightIncoming (the fall without a pod) / OK / class AvirFlightIncoming
+Avir_Flight (a flight on the world map) / OK / class TravellingTransporters
+Avir_FlightExhaustion (tired after the flight) / OK / there
+Avir_CrimsonRage (the A'Shai drink it on landing) / OK / there
+Flight_Soar ability with its world flight / OK / comp there
+arrival mode Avir_FlyIn / OK / worker PawnsArrivalModeWorker_AvirFlyIn
+Avir_FlyIn in the raid strategy ImmediateAttack / OK / the patch Avir_FlightRaids.xml took
+Avir_FlyIn in the raid strategy ImmediateAttackSmart / OK / the patch Avir_FlightRaids.xml took
+arrival mode Avir_FlyInCenter / OK / worker PawnsArrivalModeWorker_AvirFlyInCenter
+Avir_FlyInCenter in the raid strategy ImmediateAttack / OK / the patch Avir_FlightRaids.xml took
+Avir_FlyInCenter in the raid strategy ImmediateAttackSmart / OK / the patch Avir_FlightRaids.xml took
+the centre worker has its own Arrive (Fix276) / OK / declared by PawnsArrivalModeWorker_AvirFlyInCenter
+Avir factions in this game / SKIPPED / none - the raid checks below are skipped
+a non-Avir faction may not fly in / OK / TribeRoughNeanderthal
+AvirFlight.Spot: 30 cells round the colony, each open, under the sky, not taken / OK / all good
+defs and patch: errors in the log / OK / none
+raid at the edge (game's raid) / SKIPPED / no hostile Avir faction in this game
+raid at the edge (game's raid): errors in the log / OK / none
+raid into the colony (game's raid) / SKIPPED / no hostile Avir faction in this game
+raid into the colony (game's raid): errors in the log / OK / none
+mass landing at the edge (worker, 16) / SKIPPED / no Avir faction in this game
+mass landing at the edge (worker, 16): errors in the log / OK / none
+mass landing into the colony (worker, 16) / SKIPPED / no Avir faction in this game
+mass landing into the colony (worker, 16): errors in the log / OK / none
+Soar off the map: the flyer has the Soar / OK / there, range 30
+Soar off the map: the target is in range / OK / tile 53686,0, 4 away
+Soar off the map: the flyer left the map / OK / gone up
+Soar off the map: a flight of Avir on the world map, not a pod / OK / world object Avir_Flight
+Soar off the map: the flyer is tired at take-off / OK / Avir_FlightExhaustion there
+Soar off the map: down as a caravan / OK / caravan at tile 53686,0 (wanted 53686,0)
+Soar off the map: down as a caravan: the flight itself took / OK / 169 ticks
+Soar off the map, down as a caravan: errors in the log / OK / none
+Soar of a caravan: the flyer can fly, the walker cannot / OK / flyer True, walker False
+Soar of a caravan: the caravan has the Soar command / OK / there
+Soar of a caravan: the plan - the walker stays and goes on as a caravan / OK / ground holds: True
+Soar of a caravan: a flight of Avir on the world map / OK / Avir_Flight
+Soar of a caravan: the walker stays at the old tile / OK / caravan of 1
+Soar of a caravan: down as a caravan / OK / caravan at tile 5243,0 (wanted 5243,0)
+Soar of a caravan (one stays behind): errors in the log / OK / none
+flight down at a place on this map: no long event on a map that is there / OK / map tile 113874,0
+flight down at a place on this map: the fall / OK / a fall on wings at (126, 0, 134) (Avir_FlightIncoming)
+flight down at a place on this map: the flyer stands on this map / OK / at (126, 0, 134)
+flight down at a place on this map: near the cell chosen / OK / 2.2 cells from (125, 0, 136)
+flight down at a place on this map: under the open sky / OK / open
+flight down at a place on this map: the letter / OK / "Landed" sent
+flight down at a place on this map: errors in the log / OK / none
+down at a place with no map: it would make the map (long event, GeneratesMap) / OK / tile 53686,0: long event True, GeneratesMap True
+down at a place with no map: the map made and the landing near its middle / NOT CHECKED BY CODE / making a new map in the test game is heavy and leaves a map behind; try once by hand
+attack a settlement (Avir_FlyIn): the action carries our way in / OK / Grithtikhive Nithzarnskrit, mode Avir_FlyIn
+attack a settlement (Avir_FlyInCenter): the action carries our way in / OK / Grithtikhive Nithzarnskrit, mode Avir_FlyInCenter
+attack a settlement: the settlement's map made and the flight coming down in it / NOT CHECKED BY CODE / needs the enemy settlement's map made; the coming-down itself is the same worker as the raids above
+the world targeter and the panel "Where to come down" / NOT CHECKED BY CODE / they wait for a click; the launches behind them are called straight
+chicks on the backs of the flyers / NOT CHECKED BY CODE / the test makes no chicks
+drawing: the wings coming down, the shadow, the flight's icon on the world map / NOT CHECKED BY CODE / look by eye
+the ways that make a map (API only): errors in the log / OK / none
