@@ -416,10 +416,10 @@ namespace Avir.Artifactorics
         private static void Mentor(Map map)
         {
             AmuletSubclassDef gm = AvirAmuletStewardDefOf.Avir_Subclass_Guildmaster;
-            foreach (Pawn m in map.mapPawns.FreeColonistsSpawned)
+            foreach (Pawn m in map.mapPawns.FreeColonistsSpawned.ToList())   // a copy: the colonists may change while we look (another thread, a spawn)
             {
                 if (AmuletDevelopment.Level(m, gm) < 15 || m.Downed) continue;
-                foreach (Pawn o in map.mapPawns.FreeColonistsSpawned)
+                foreach (Pawn o in map.mapPawns.FreeColonistsSpawned.ToList())
                     if (o != m && (o.Position - m.Position).LengthHorizontalSquared <= AmuletSteward.MentorRadius * AmuletSteward.MentorRadius)
                         AmuletElder.GiveTimed(o, AvirAmuletStewardDefOf.Avir_AmuletMentored, 150);
             }
