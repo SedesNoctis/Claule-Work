@@ -189,7 +189,8 @@ namespace Avir.Magic
         public override void MapComponentUpdate()
         {
             if (bubbles.Count == 0 || Find.CurrentMap != map) return;
-            Texture2D tex = BubbleTex;
+            Texture2D own = ContentFinder<Texture2D>.Get("Things/Mote/Avir/Magic/Time/Bubble", false);   // painted on a transparent ground (the author)
+            Texture2D tex = own ?? BubbleTex;
             float now = Time.realtimeSinceStartup;
             Color tc = TimeMagic.TimeColor;
             foreach (TimeBubble b in bubbles)
@@ -199,7 +200,7 @@ namespace Avir.Magic
                 if (tex != null)
                 {
                     float d = b.radius * 2f + 0.4f;
-                    Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(at, Quaternion.identity, new Vector3(d, 1f, d)), MaterialPool.MatFrom(tex, ShaderDatabase.MoteGlow, new Color(tc.r, tc.g, tc.b, 0.16f + 0.06f * breathe)), 0);
+                    Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(at, Quaternion.identity, new Vector3(d, 1f, d)), (own != null ? MaterialPool.MatFrom(own, ShaderDatabase.Transparent, new Color(1f, 1f, 1f, 0.55f + 0.15f * breathe)) : MaterialPool.MatFrom(tex, ShaderDatabase.MoteGlow, new Color(tc.r, tc.g, tc.b, 0.16f + 0.06f * breathe))), 0);
                 }
                 GenDraw.DrawCircleOutline(b.at.ToVector3Shifted(), b.radius, SimpleColor.Yellow);
                 if (Rand.Chance(0.03f)) FleckMaker.ThrowDustPuffThick(at + new Vector3(Rand.Range(-b.radius, b.radius), 0f, Rand.Range(-b.radius, b.radius)) * 0.6f, map, 0.45f, new Color(tc.r, tc.g, tc.b, 0.3f));
