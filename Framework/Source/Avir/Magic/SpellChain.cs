@@ -228,7 +228,14 @@ namespace Avir.Magic
                 TimeMagic.Longer = TimeMagic.LongerOf(tbox);
                 bool firstOfBox = c.next - 2 < 0 || TimeMagic.BoxOf(c.root, c.links[c.next - 2]) != tbox;
                 Pawn foe = TimeMagic.FoeAt(caster, c.target);
-                if (foe != null)
+                if (TimeBubbles.Is(tbox))
+                {
+                    // HOLD in the circle of Time - a bubble of stopped time (ВМ-04): it stands where the spell is aimed (round
+                    // the foe, if a foe), and the circles inside act at once - on those who move in it
+                    if (firstOfBox && !c.timeFree)
+                        TimeBubbles.Lay(caster.Map, caster, foe?.Position ?? c.target.Cell, TimeBubbles.RadiusOf(tbox), TimeBubbles.TicksOf(tbox), TimeBubbles.FreezeOf(tbox));
+                }
+                else if (foe != null)
                 {
                     if (firstOfBox) TimeMagic.AgeBody(foe, c.power, caster);
                 }

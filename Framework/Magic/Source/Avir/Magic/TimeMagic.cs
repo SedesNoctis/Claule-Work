@@ -62,6 +62,13 @@ namespace Avir.Magic
         public static string Text(SpellCircle box)
         {
             float l = LongerOf(box);
+            if (TimeBubbles.Is(box))
+            {
+                byte f = TimeBubbles.FreezeOf(box);
+                return "A bubble of stopped time, " + TimeBubbles.RadiusOf(box).ToString("0.#") + " cells round, for " + (TimeBubbles.TicksOf(box) / 60f).ToString("0.#") + " s: "
+                    + (f == TimeBubble.All ? "everyone in it stands still" : f == TimeBubble.Foes ? "the foes in it stand still, one's own move" : "one's own in it stand still, the foes move")
+                    + " - who stands still cannot be hurt and nothing new takes hold of them; all that flies hangs in it, and when it bursts magic and shells fly on, arrows and bullets fall. The circles inside act at once, on those who move. Dear: the wider and the longer, the dearer.";
+            }
             return "Time round its circles: aimed at a place, they lie there as a trap, unseen by the foe, and act when one comes near; aimed at a foe, they act at once and the foe crumbles with sudden age" + (l > 1.001f ? "; what they lay on bodies lasts x" + l.ToString("0.#") : "");
         }
 

@@ -59,6 +59,9 @@ namespace Avir.Magic
         }
 
         /// <summary>Is this circle turned to its own (two Barriers and a Thread in its outermost section)?</summary>
+        /// <summary>Is this circle shaped (two Barriers in its outermost section)? Read without taking them off.</summary>
+        public static bool ShapedOf(SpellCircle c) => c?.sections != null && c.sections.Count > 1 && Marked(c.sections[c.sections.Count - 1]);
+
         public static bool AidOf(SpellCircle c) => c?.sections != null && c.sections.Count > 0 && AidThread(c.sections[c.sections.Count - 1]) >= 0;
 
         /// <summary>Is this circle shaped (two Barriers in its outermost section)?</summary>

@@ -50,7 +50,7 @@ namespace Avir.Magic
             float cost = 0f;
             foreach (SpellCircle c in root.Working) cost += (2f + c.OwnRunes.Count() + (c.element != null ? 1 : 0) + BeamPrice(c.OwnRunes.ToList())) * (c.Great ? 1.5f : 1f);
             int els = root.Working.Where(c => c.element != null).Select(c => c.element).Distinct().Count();
-            return cost + 3f * Mathf.Max(0, els - 1);
+            return (cost + 3f * Mathf.Max(0, els - 1)) * TimeBubbles.CostFactor(root);   // a bubble of stopped time is dear
         }
 
         public static int CastTicks(bool sorcerer, SpellCircle root)
@@ -206,7 +206,7 @@ namespace Avir.Magic
             {
                 if (g.element == null) { parts.Add("a great circle with no element yet"); continue; }
                 if (g.element.kind == RuneKind.Life) { if (g.inner.Count > 0) parts.Add("Life round its circles: every friend they touch is mended from the store as each strikes"); }
-                else if (g.element.kind == RuneKind.Time) { if (g.inner.Count > 0) parts.Add(TimeMagic.Text(g)); }
+                else if (g.element.kind == RuneKind.Time) { if (g.inner.Count > 0 || TimeBubbles.Is(g)) parts.Add(TimeMagic.Text(g)); }
                 else if (g.element.kind == RuneKind.Light)
                 {
                     if (g.inner.Any(x => x.element != null))
