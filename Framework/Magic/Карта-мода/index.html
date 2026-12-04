@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карта мода Avir</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@400;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday working map for one author: calm, clear, a little magical
+   IDEA a spell circle from the mod's own editor: rings of elements, great circles on the outside
+   PICTURE the wheel of magic - small elements, pairs, great circles - each mark filled by how ready it is
+   COLOUR deep violet-ink ground, rune-white ink, element colours as the only hues, one rune-gold accent for "new"
+   TYPE Philosopher (titles) + PT Sans (text), both with Cyrillic
+   LAYOUT wheel beside the summary on a laptop; on a phone title, wheel, summary, then sections in one column */
+:root{color-scheme:light dark;--bg:light-dark(#f7f5fb,#17132a);--card:light-dark(#ffffff,#211b3a);--ink:light-dark(#1d1830,#ece8f8);--soft:light-dark(#5e5776,#a8a0c4);--line:light-dark(#dcd6ea,#352d55);--gold:light-dark(#9a6b00,#f0c96a);--fire:#e0553a;--water:#3d8be0;--earth:#b08a3e;--air:#8fb8c8;--life:#3fa864;--light:#e8c84a;--time:#d9a85a;--space:#8a6ee0;--dark:#5a4f78}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PT Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Philosopher,Georgia,serif;line-height:1.08;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,50px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px}
+h3{font-size:20px;margin:18px 0 8px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.first{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.lead{color:var(--soft);font-size:17px;max-width:56ch;margin:10px 0 18px}
+.fig{position:relative;min-height:420px;aspect-ratio:1}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.tally{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin:0 0 18px}
+.tally div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.tally b{display:block;font:700 28px/1 Philosopher,serif}
+.tally span{color:var(--soft);font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--soft)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none;border:2px solid currentColor}
+.s-done{background:currentColor}.s-work{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}.s-new{border-style:solid;box-shadow:0 0 0 2px var(--gold) inset;background:transparent}.s-idea{background:transparent}.s-later{opacity:.4;background:currentColor}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:8px 14px;background:var(--card);font-size:15px}
+nav.scroll a:focus-visible{outline:2px solid var(--gold)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:10px}
+.it{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:start}
+.it .dot{margin-top:5px}
+.it b{font-weight:700}
+.it p{grid-column:2;margin:0;color:var(--soft);font-size:14px}
+.it small{grid-column:2;color:var(--gold);font-size:13px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:14px 28px}
+ul.plain{margin:0;padding-left:1.1em}
+ul.plain li{margin:4px 0}
+.idea{background:var(--card);border:1px solid var(--line);border-left:0;border-radius:10px;padding:14px 16px;margin-bottom:10px}
+.idea h3{margin-top:0}
+.idea p{margin:6px 0 0}
+.note{color:var(--soft);font-size:14px;margin-top:22px}
+@media(max-width:600px){.first{grid-template-columns:minmax(0,1fr)}.fig{min-height:0}}
+@media(prefers-reduced-motion:no-preference){.spin{transform-origin:50% 50%;animation:t 240s linear infinite}@keyframes t{to{transform:rotate(360deg)}}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap first">
+  <div>
+    <h1>Карта мода Avir</h1>
+    <p class="lead">Что в моде уже есть, что работает, что ждёт проверки в игре и что ещё только задумано. Обновляю после каждого шага.</p>
+    <div class="tally" id="tally"></div>
+    <div class="legend">
+      <span><i class="dot s-done"></i>готово</span>
+      <span><i class="dot s-work"></i>рабочее, можно углубить</span>
+      <span><i class="dot s-new"></i>сделано, не проверено в игре</span>
+      <span><i class="dot s-idea"></i>идея, к согласованию</span>
+      <span><i class="dot s-later"></i>отложено</span>
+    </div>
+    <p class="note" id="upd"></p>
+  </div>
+  <div class="fig" id="wheel" role="img" aria-label="Круг магии: малые стихии, пары и великие круги, по готовности"></div>
+</div></header>
+
+<div class="band" style="padding-block:0"><div class="wrap">
+  <nav class="scroll">
+    <a href="#magic">Магия</a><a href="#great">Великие круги</a><a href="#systems">Другие системы</a><a href="#check">Проверить в игре</a><a href="#ideas">Идеи</a><a href="#later">Отложено</a>
+  </nav>
+</div></div>
+
+<section class="band" id="magic"><div class="wrap">
+  <h2>Малые стихии, пары и тройки</h2>
+  <div id="smalls"></div>
+</div></section>
+
+<section class="band" id="great"><div class="wrap">
+  <h2>Великие круги</h2>
+  <div id="greats"></div>
+</div></section>
+
+<section class="band" id="systems"><div class="wrap">
+  <h2>Другие системы мода</h2>
+  <div class="grid" id="sys"></div>
+</div></section>
+
+<section class="band" id="check"><div class="wrap">
+  <h2>Ждёт проверки в игре</h2>
+  <div class="cols" id="checks"></div>
+</div></section>
+
+<section class="band" id="ideas"><div class="wrap">
+  <h2>Идеи и предложения</h2>
+  <div id="idealist"></div>
+</div></section>
+
+<section class="band" id="later"><div class="wrap">
+  <h2>Отложено автором</h2>
+  <ul class="plain" id="laterlist"></ul>
+  <p class="note">Источники: «Магия-правила», «Таблица правил», «Справочник стихий», «Мод-где-остановились» в репозитории.</p>
+</div></section>
+
+<script>
+{
+const UPDATED='4 декабря 2026, Fix297';
+// s: done | work | new | idea | later
+const SMALL=[
+ {g:'Малые стихии',items:[['Огонь','done'],['Вода','done'],['Земля','done'],['Воздух','done']]},
+ {g:'Пары',items:[['Пар','done','Огонь + Вода'],['Магма','done','Огонь + Земля'],['Буря','done','Вода + Воздух'],['Марево','work','Огонь + Воздух'],['Болото','done','Вода + Земля'],['Пыль','work','Земля + Воздух']]},
+ {g:'Тройки',items:[['Пекло','work','Пар + Огонь'],['Кипение','work','Пар + Вода'],['Гейзер','done','Пар + Земля'],['Тайфун','done','Пар + Воздух'],['Лава','done','Магма + Огонь'],['Вулкан','done','Магма + Земля'],['Обсидиан','done','Магма + Вода'],['Пепел','done','Магма + Воздух'],['Ливень','done','Буря + Вода'],['Ураган','done','Буря + Воздух'],['Шаровая молния','done','Буря + Огонь'],['Сель','work','Буря + Земля'],['Зной','work','Марево + Огонь'],['Термик','done','Марево + Воздух'],['Радуга','done','Марево + Вода'],['Суховей','done','Марево + Земля'],['Трясина','done','Болото + Вода'],['Ил','work','Болото + Земля'],['Болотный газ','done','Болото + Огонь'],['Болотная мгла','done','Болото + Воздух'],['Камнепад','done','Пыль + Земля'],['Наждак','work','Пыль + Воздух'],['Горящий песок','done','Пыль + Огонь'],['Глина','done','Пыль + Вода']]}
+];
+const GREAT=[
+ {n:'Жизнь',c:'var(--life)',s:'done',p:'Иссушение и Восстановление, запас жизни, работы друидов.',items:[['Дикое Пламя','done','живые бомбы'],['Кровь','done','тело как лужа'],['Изумруд','done','камень помнит жизнь, статуи, сады'],['Поветрие','done','болезни как топливо'],['Лихорадка','work'],['Горн','work'],['Пыл','work'],['Перегной','work'],['Нерв','work'],['Тлен','work','время на теле']]},
+ {n:'Свет',c:'var(--light)',s:'done',p:'Бьёт сразу в точку, отразители, эхо, каст через отражения.',items:[['Кристалл','done'],['Зеркало','done','сияющая вода'],['Зенит','done'],['Блик','done','миражи'],['Роща огней','done','Свет + Жизнь'],['Руны встреч Света','new','Fix295'],['Свет + Огонь + Земля','idea'],['Порталы Света','idea']]},
+ {n:'Время',c:'var(--time)',s:'work',p:'Ловушки, рассыпание, отмотка. Своих сочетаний пока нет.',items:[['Рассыпание','done','резкое старение'],['Отмотка','done','свежие раны назад'],['Ловушки','done','цель решает'],['Пузырь остановленного времени','new','Fix296'],['Якорь себя','new','Fix297'],['Рыцарь-хрономант','new','Fix297'],['Время + Воздух — пески предвидений','idea'],['Свет + Время — отзвуки','idea'],['Время и Чутьё','idea','см. идеи'],['Ауры и зачарование Времени','idea'],['Цена Времени','idea'],['Предвидение рейда','later'],['Болезнь «предвидение»','later']]},
+ {n:'Пространство',c:'var(--space)',s:'later',p:'Единственное, у кого мгновенный перенос. Концепт есть, кода нет.',items:[]},
+ {n:'Тьма',c:'var(--dark)',s:'later',p:'Обратный ход заклинания, полные искажения. Концепт есть, кода нет.',items:[]}
+];
+const SYS=[
+ ['Редактор заклинаний','done','Круги, секции, руны, описание каста словами.'],
+ ['Арканные приказы и работы','done','Маги сами берут работу на клетках (Fix281); приказы видны, только если маг может.'],
+ ['Испарения','new','Удержание — стоит, Фокус — липнет к врагу (Fix288).'],
+ ['Артефакторика','done','Амулеты, боевой телекинез, оружейные камни; автотест 127 проверок.'],
+ ['Ритуалистика','done','Руны, круги, алтари.'],
+ ['Алтарь погоды и грозы','done','Круг магов ведёт фронт грозы.'],
+ ['Линарии','done','Покров, тень, культ; автотест 60 из 60.'],
+ ['Полёт и налёты Авир','done','Автотест 55 из 0 ошибок.'],
+ ['Шпиль и Колыбель','done','Без чужой сферы гравидвигателя (Fix292).'],
+ ['Большие деревья','new','Крона поверх кустов позади (Fix293).'],
+ ['Автотесты','done','Все подряд одной игрой: флажок autotest-all.'],
+ ['Живые города','later','План по шагам есть, код не начат.'],
+ ['Акссийцы','later','Арт в работе.']
+];
+const CHECKS=[
+ ['Новое',['Пузырь: перестрелка, зависшие пули, «Let time run»','Якорь: смерть мага с якорем','Рыцарь-хрономант: шаг в бой и возврат через 10 с','Руны встреч Света в редакторе']],
+ ['Вид',['Чёрный туман Линарий','Кроны деревьев поверх кустов','Колыбель без шарика','Испарения: удержание и Фокус']],
+ ['Тесты доделать',['Линарии: убирать туман после теста','Работы: клетки лавы и фляжки, иловая яма','Заклинания: запасы Жизни переполнены','«В сон»: драфт будит','«Вал» в бою']],
+ ['Картинки',['Пузырь (прозрачный фон)','Иконка «Let time run»','Лист 45: метка и срабатывание ловушки','Крабик-дух']]
+];
+const IDEAS=[
+ {t:'Время и Чутьё: развилки',p:'В книге Чутьё подсказывало, как могут пойти события. В круге Времени руна Чутья может показывать магу ближайшее будущее врага: бледный след, куда он пойдёт и кого ударит в ближайшие секунды. Заклинание, нацеленное в этот след, бьёт туда, где враг окажется, а не где он сейчас.'},
+ {t:'Время и Чутьё: второй исход',p:'Каждое Чутьё в круге Времени даёт одну переигровку случайного исхода: промах, срыв каста, уклонение врага. Маг видит неудачный исход и выбирает другой. Чем сильнее поток, тем больше переигровок, и тем ближе болезнь «предвидение».'},
+ {t:'Предвидение как болезнь',p:'Тот, кто часто смотрит развилки, начинает видеть их всегда: подозрительность, плохой сон, ссоры. Зато его Чутьё сильнее. Связать с переигровками выше, чтобы цена была понятной игроку.'},
+ {t:'Цена Времени',p:'Время платит годами: дорогие заклинания Времени старят самого мага на несколько дней или недель. Это уже есть у якоря, его можно сделать общим правилом стихии.'},
+ {t:'Крабик-дух',p:'Пасхалка: маленький дух бегает по колонии и иногда замирает рядом с магом, чуть ускоряя ему восстановление арканы.'}
+];
+const LATER=['Живые города (план в «Живые-города-жизнь»)','Акссиец: вид сбоку','Предвидение рейда','Пространство и Тьма','Дальние порталы между картами','Книга: 57 сомнений и 8 мест синтаксиса'];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dot=(s,col)=>`<i class="dot s-${s}" style="color:${col||'var(--ink)'}"></i>`;
+const card=([n,s,p],col)=>`<div class="it">${dot(s,col)}<b>${esc(n)}</b>${p?`<p>${esc(p)}</p>`:''}${s==='new'?'<small>не проверено в игре</small>':''}</div>`;
+
+document.getElementById('upd').textContent='Обновлено: '+UPDATED+'.';
+document.getElementById('smalls').innerHTML=SMALL.map(g=>`<h3>${esc(g.g)}</h3><div class="grid">${g.items.map(x=>card(x)).join('')}</div>`).join('');
+document.getElementById('greats').innerHTML=GREAT.map(g=>`<h3>${dot(g.s,g.c)} ${esc(g.n)}</h3><p style="margin:0 0 10px;color:var(--soft)">${esc(g.p)}</p>${g.items.length?`<div class="grid">${g.items.map(x=>card(x,g.c)).join('')}</div>`:''}`).join('');
+document.getElementById('sys').innerHTML=SYS.map(x=>card(x)).join('');
+document.getElementById('checks').innerHTML=CHECKS.map(([h,l])=>`<div><h3>${esc(h)}</h3><ul class="plain">${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+document.getElementById('idealist').innerHTML=IDEAS.map(i=>`<div class="idea"><h3>${esc(i.t)}</h3><p>${esc(i.p)}</p></div>`).join('');
+document.getElementById('laterlist').innerHTML=LATER.map(x=>`<li>${esc(x)}</li>`).join('');
+
+// tally across everything listed
+const all=[...SMALL.flatMap(g=>g.items.map(x=>x[1])),...GREAT.flatMap(g=>g.items.map(x=>x[1])),...SYS.map(x=>x[1])];
+const cnt=k=>all.filter(s=>s===k).length;
+document.getElementById('tally').innerHTML=[['Готово',cnt('done')],['Рабочее',cnt('work')],['Не проверено',cnt('new')],['Идеи',cnt('idea')+IDEAS.length]].map(([l,n])=>`<div><b>${n}</b><span>${l}</span></div>`).join('');
+
+// the wheel: small elements in the heart, pairs round them, great circles outside
+const W=document.getElementById('wheel');
+const draw=()=>{
+ const w=W.clientWidth,h=W.clientHeight,R=Math.min(w,h)/2-6,cx=w/2,cy=h/2,sm=w<420;
+ const ring=(r,n,off)=>Array.from({length:n},(_,i)=>{const a=-Math.PI/2+(i+(off||0))*2*Math.PI/n;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]});
+ const fill=(s,c)=>s==='done'?c:s==='work'?`url(#half-${c.replace(/\W/g,'')})`:'none';
+ const smalls=[['Огонь','var(--fire)','done'],['Вода','var(--water)','done'],['Земля','var(--earth)','done'],['Воздух','var(--air)','done']];
+ const pairs=SMALL[1].items, greats=GREAT;
+ const cols=['var(--fire)','var(--water)','var(--earth)','var(--air)','var(--life)','var(--light)','var(--time)','var(--space)','var(--dark)','var(--ink)'];
+ let defs=cols.map(c=>`<linearGradient id="half-${c.replace(/\W/g,'')}"><stop offset=".5" stop-color="${c}"/><stop offset=".5" stop-color="${c}" stop-opacity=".18"/></linearGradient>`).join('');
+ const node=(x,y,r,label,c,s,fs)=>`<g opacity="${s==='later'?.45:1}"><circle cx="${x}" cy="${y}" r="${r}" fill="${fill(s,c)}" stroke="${c}" stroke-width="2.5" ${s==='idea'||s==='later'?'stroke-dasharray="4 4"':''}/>${s==='new'?`<circle cx="${x}" cy="${y}" r="${r+5}" fill="none" stroke="var(--gold)" stroke-width="1.5"/>`:''}<text x="${x}" y="${y+r+fs+4}" text-anchor="middle" font-size="${fs}" fill="var(--ink)" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${esc(label)}</text></g>`;
+ const pc=['var(--fire)','var(--fire)','var(--water)','var(--fire)','var(--earth)','var(--earth)'];
+ let out=`<defs>${defs}</defs><g class="spin" opacity=".5">${[.3,.58,.86].map(k=>`<circle cx="${cx}" cy="${cy}" r="${R*k}" fill="none" stroke="var(--line)" stroke-width="1.5"/>`).join('')}</g>`;
+ out+=`<text x="${cx}" y="${cy+6}" text-anchor="middle" font-family="Philosopher,serif" font-size="${sm?16:20}" fill="var(--soft)">Avir</text>`;
+ const fs=sm?11:13;
+ ring(R*.3,4,.5).forEach(([x,y],i)=>out+=node(x,y,sm?9:12,smalls[i][0],smalls[i][1],smalls[i][2],fs));
+ ring(R*.58,6).forEach(([x,y],i)=>out+=node(x,y,sm?7:10,pairs[i][0],pc[i],pairs[i][1],fs));
+ ring(R*.86,5,.5).forEach(([x,y],i)=>{const g=greats[i];const s=g.items.some(it=>it[1]==='new')?'new':g.s;out+=node(x,y,sm?11:15,g.n,g.c,s==='new'?g.s:s,fs+1);if(s==='new')out+=`<circle cx="${x}" cy="${y}" r="${(sm?11:15)+5}" fill="none" stroke="var(--gold)" stroke-width="1.5"/>`});
+ W.innerHTML=`<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${out}</svg>`;
+};
+const ro=new ResizeObserver(draw);ro.observe(W);
+}
+</script>
+</body>
+</html>
