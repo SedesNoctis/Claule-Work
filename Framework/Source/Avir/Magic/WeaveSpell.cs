@@ -206,7 +206,7 @@ namespace Avir.Magic
             {
                 if (g.element == null) { parts.Add("a great circle with no element yet"); continue; }
                 if (g.element.kind == RuneKind.Life) { if (g.inner.Count > 0) parts.Add("Life round its circles: every friend they touch is mended from the store as each strikes"); }
-                else if (g.element.kind == RuneKind.Time) { if (g.inner.Count > 0 || TimeBubbles.Is(g)) parts.Add(TimeMagic.Text(g)); }
+                else if (g.element.kind == RuneKind.Time) { if (g.inner.Count > 0 || TimeBubbles.Is(g) || TimeAnchors.Is(g)) parts.Add(TimeMagic.Text(g)); }
                 else if (g.element.kind == RuneKind.Light)
                 {
                     if (g.inner.Any(x => x.element != null))

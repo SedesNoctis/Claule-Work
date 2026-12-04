@@ -235,6 +235,7 @@ namespace Avir.Magic
                     if (firstOfBox && !c.timeFree)
                         TimeBubbles.Lay(caster.Map, caster, foe?.Position ?? c.target.Cell, TimeBubbles.RadiusOf(tbox), TimeBubbles.TicksOf(tbox), TimeBubbles.FreezeOf(tbox));
                 }
+                else if (TimeAnchors.Is(tbox)) { }   // an anchor in the circle of Time (Fix297): no trap - the mage fixes themself
                 else if (foe != null)
                 {
                     if (firstOfBox) TimeMagic.AgeBody(foe, c.power, caster);

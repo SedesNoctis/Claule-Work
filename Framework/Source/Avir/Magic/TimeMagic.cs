@@ -62,6 +62,10 @@ namespace Avir.Magic
         public static string Text(SpellCircle box)
         {
             float l = LongerOf(box);
+            if (TimeAnchors.Is(box))
+                return box.OwnRunes.Any(r => r.kind == RuneKind.Step)
+                    ? "Chrono-knight: the mage fixes themself where they stand, steps through a grain of stopped time into the target, and when the anchor runs out (10 s x power) returns in time to where they began - what they took in the fight rewound to 80%, less with power. Death on the way returns them at once."
+                    : "Anchor of Time: the mage fixes themself where they stand (4 h x power). If they die while it holds, a second before the last blow time takes them back here - with 80% of their wounds, less with power, down to none; years fall on the body for it.";
             if (TimeBubbles.Is(box))
             {
                 byte f = TimeBubbles.FreezeOf(box);
@@ -84,6 +88,13 @@ namespace Avir.Magic
             float p = power * (1f + 0.3f * own.Count(x => x.kind == RuneKind.Amplify));
             if (own.Any(x => x.kind == RuneKind.Release)) Crumble(caster, at, r, p, map);
             if (own.Any(x => x.kind == RuneKind.Restore)) Rewind(caster, at, r, p, map);
+            // Anchor: the mage fixes themself in time (Fix297); with Step - the chrono-knight, into the fight and back
+            if (caster != null && caster.Spawned && own.Any(x => x.kind == RuneKind.Anchor))
+            {
+                bool knight = own.Any(x => x.kind == RuneKind.Step);
+                TimeAnchors.Set(caster, p, knight);
+                if (knight) TimeAnchors.Step(caster, at);
+            }
         }
 
         /// <summary>CRUMBLING (the author: "time's harm is a crumbling - a part loses its use from sudden age; chronomancers
